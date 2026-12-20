@@ -15,7 +15,10 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
-    await page.goto('http://127.0.0.1:'+server.address().port);
+    if(process.argv[2]){
+      await page.context().setOffline(true);
+      await page.goto(require('node:url').pathToFileURL(path.resolve(process.argv[2])).href);
+    }else await page.goto('http://127.0.0.1:'+server.address().port);
     await page.locator('[data-do=mode3]').waitFor();
     const snap=async name=>{await page.waitForTimeout(500);await page.screenshot({path:path.join('build',name+'.png')})};
     await require('./mobile.cjs')(page,snap);
