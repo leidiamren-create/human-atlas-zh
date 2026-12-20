@@ -1,0 +1,126 @@
+(Communicating branch of median nerve with ulnar nerve)|正中神经与尺神经交通支|1
+Abducens nerve (VI)|展神经（Ⅵ）|5
+Accessory nerve (XI)|副神经（Ⅺ）|5
+Anterior branch of medial antebrachial cutaneous nerve|前臂内侧皮神经前支|1
+Anterior branch of obturator nerve|闭孔神经前支|2
+Anterior cutaneous branches of femoral nerve|股神经前皮支|2
+Anterior division of inferior trunk of brachial plexus|臂丛下干前股|1
+Anterior division of mandibular nerve|下颌神经前干|5
+Anterior division of middle trunk of brachial plexus|臂丛中干前股|1
+Anterior division of superior trunk of brachial plexus|臂丛上干前股|1
+Anterior interosseous nerve of forearm|前臂骨间前神经|1
+Anterior root of posterior femoral cutaneous nerve|股后皮神经前根|2
+Anterior root of spinal nerve|脊神经前根|4
+Axillary nerve|腋神经|1
+Buccal nerve|颊神经|5
+Chorda tympani|鼓索神经|5
+Cochlear nerve|蜗神经|5
+Common fibular nerve|腓总神经|2
+Common palmar digital branches of median nerve|正中神经指掌侧总神经|1
+Common palmar digital branches of ulnar nerve|尺神经指掌侧总神经|1
+Common plantar digital branches of lateral plantar nerve|足底外侧神经趾底总支|2
+Common plantar digital branches of medial plantar nerve|足底内侧神经趾底总支|2
+Deep branch of radial nerve|桡神经深支|1
+Deep branch of ulnar nerve|尺神经深支|1
+Deep fibular nerve|腓深神经|2
+Dorsal branch of ulnar nerve|尺神经手背支|1
+Dorsal digital branches of deep fibular nerve|腓深神经趾背支|2
+Dorsal digital branches of radial nerve|桡神经指背支|1
+Dorsal digital branches of superficial fibular nerve|腓浅神经趾背支|2
+Dorsal digital branches of ulnar nerve|尺神经指背支|1
+Dorsal scapular nerve|肩胛背神经|1
+Facial nerve (VII)|面神经（Ⅶ）|5
+Femoral branch of genitofemoral nerve|生殖股神经股支|2
+Femoral nerve|股神经|2
+Genital branch of genitofemoral nerve|生殖股神经生殖支|2
+Genitofemoral nerve|生殖股神经|2
+Glossopharyngeal nerve (IX)|舌咽神经（Ⅸ）|5
+Hypoglossal nerve (XII)|舌下神经（Ⅻ）|5
+Ilio-inguinal nerve|髂腹股沟神经|2
+Iliohypogastric nerve|髂腹下神经|2
+Inferior alveolar nerve|下牙槽神经|5
+Inferior lateral brachial cutaneous nerve|臂外侧下皮神经|1
+Inferior subscapular nerve|肩胛下神经下支|1
+Inferior trunk of brachial plexus|臂丛下干|1
+Infrapatellar branch of saphenous nerve|隐神经髌下支|2
+Intercostal nerves|肋间神经|4
+Intermediate dorsal cutaneous nerve of foot|足背中间皮神经|2
+Lateral antebrachial cutaneous nerve|前臂外侧皮神经|1
+Lateral femoral cutaneous nerve|股外侧皮神经|2
+Lateral pectoral nerve|胸外侧神经|1
+Lateral plantar nerve|足底外侧神经|2
+Lingual nerve|舌神经|5
+Long thoracic nerve|胸长神经|1
+Maxillary nerve|上颌神经|5
+Medial antebrachial cutaneous nerve|前臂内侧皮神经|1
+Medial brachial cutaneous nerve|臂内侧皮神经|1
+Medial crural cutaneous branches of saphenous nerve|隐神经小腿内侧皮支|2
+Medial dorsal cutaneous nerve of foot|足背内侧皮神经|2
+Medial pectoral nerve|胸内侧神经|1
+Medial plantar nerve|足底内侧神经|2
+Medial sural cutaneous nerve|腓肠内侧皮神经|2
+Median nerve|正中神经|1
+Meningeal branch of maxillary nerve|上颌神经脑膜支|5
+Mental nerve|颏神经|5
+Middle trunk of brachial plexus|臂丛中干|1
+Muscular branches of axillary nerve|腋神经肌支（至三角肌）|1
+Muscular branches of deep fibular nerve|腓深神经肌支|2
+Muscular branches of median nerve|正中神经肌支|1
+Muscular branches of radial nerve|桡神经肌支|1
+Muscular branches of ulnar nerve|尺神经肌支|1
+Musculocutaneous nerve|肌皮神经|1
+Nerve to mylohyoid muscle|下颌舌骨肌神经|5
+Nerve to piriformis muscle|梨状肌神经|2
+Nerve to quadratus femoris muscle|股方肌神经|2
+Obturator nerve|闭孔神经|2
+Oculomotor nerve (III)|动眼神经（Ⅲ）|5
+Olfactory nerve (I)|嗅神经（Ⅰ）|5
+Ophthalmic nerve|眼神经（Ⅴ₁）|5
+Optic nerve (II)|视神经（Ⅱ）|5
+Palmar branch of median nerve|正中神经掌支|1
+Palmar branch of ulnar nerve|尺神经掌支|1
+Posterior antebrachial cutaneous nerve|前臂后皮神经|1
+Posterior branch of medial antebrachial cutaneous nerve|前臂内侧皮神经后支|1
+Posterior branch of obturator nerve|闭孔神经后支|2
+Posterior cord of brachial plexus|臂丛后束|1
+Posterior division of inferior trunk of brachial plexus|臂丛下干后股|1
+Posterior division of mandibular nerve|下颌神经后干|5
+Posterior division of middle trunk of brachial plexus|臂丛中干后股|1
+Posterior division of superior trunk of brachial plexus|臂丛上干后股|1
+Posterior interosseous nerve of forearm|前臂骨间后神经|1
+Posterior root of posterior femoral cutaneous nerve|股后皮神经后根|2
+Posterior root of spinal nerve|脊神经后根|4
+Proper palmar digital branches of median nerve|正中神经指掌侧固有支|1
+Proper palmar digital branches of ulnar nerve|尺神经指掌侧固有支|1
+Proper plantar digital branches of lateral plantar nerve|足底外侧神经趾底固有支|2
+Proper plantar digital branches of medial plantar nerve|足底内侧神经趾底固有支|2
+Radial nerve|桡神经|1
+Posterior femoral cutaneous nerve|股后皮神经|2
+Saphenous nerve|隐神经|2
+Sciatic nerve|坐骨神经|2
+Pudendal nerve|阴部神经|2
+Roots of brachial plexus|臂丛根|1
+Subclavian nerve|锁骨下肌神经|1
+Superficial branch of radial nerve|桡神经浅支|1
+Superficial branch of ulnar nerve|尺神经浅支|1
+Superficial fibular nerve|腓浅神经|2
+Superior gluteal nerve|臀上神经|2
+Superior lateral brachial cutaneous nerve|臂外侧上皮神经|1
+Superior subscapular nerve|肩胛下神经上支|1
+Superior trunk of brachial plexus|臂丛上干|1
+Suprascapular nerve|肩胛上神经|1
+Sural communicating branch of common fibular nerve|腓总神经腓肠交通支|2
+Sural nerve|腓肠神经|2
+Sympathetic nerves|交感神经|4
+Sympathetic trunk|交感干|4
+Thoracodorsal nerve|胸背神经|1
+Tibial nerve|胫神经|2
+Trigeminal nerve (V)|三叉神经（Ⅴ）|5
+Trochlear nerve (IV)|滑车神经（Ⅳ）|5
+Ulnar nerve|尺神经|1
+Vagus nerve (X)|迷走神经（Ⅹ）|5
+Vestibular nerve|前庭神经|5
+Vestibulocochlear nerve (VIII)|前庭蜗神经（Ⅷ）|5
+Cauda equina|马尾|4
+Spinal ganglion|脊神经节|4
+Ganglia of sympathetic trunk|交感干神经节|4

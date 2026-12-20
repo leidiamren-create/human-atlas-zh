@@ -2,7 +2,7 @@ name: Build offline web atlas
 on:
   push:
     branches: [web/pwa]
-    paths: ['pwa/**', 'mobile/icon.png', '*.py', '*.js', '*.css', '.github/workflows/pwa.yml']
+    paths: ['pwa/**', 'assets/**', 'nerve_names.txt', 'NERVES.md', 'mobile/icon.png', '*.py', '*.js', '*.css', '.github/workflows/pwa.yml']
 permissions:
   contents: write
 concurrency:

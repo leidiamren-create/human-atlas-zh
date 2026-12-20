@@ -28,6 +28,7 @@ body{margin:0;background:#f3f6f5}
 .top-actions #atlas-access{width:auto;min-width:52px;padding:0 10px;min-height:42px;gap:6px;background:#f5fffb;color:#17635c;font-weight:600;font-size:13px;display:flex;justify-content:center;align-items:center;white-space:nowrap;border-radius:10px;border:1px solid #cfe1df}
 #atlas-access::before{content:"↓";font-size:15px}
 html[data-saved] #atlas-access::before{content:"✓"}
-html[data-update] #atlas-access::before{content:"●";color:#da602a;font-size:11px}
+html[data-update] .top-actions #atlas-access{font-size:0;gap:0}
+html[data-update] .top-actions #atlas-access::before{content:"有更新";display:inline;color:#ad451e;font-size:13px}
 @media(max-width:350px){.top-actions #atlas-access{padding:0 6px}.top-actions #atlas-access::before{display:none}}
 @media(display-mode:standalone) and (orientation:landscape){#study-tools{left:max(12px,env(safe-area-inset-left))}#study section{right:max(6px,env(safe-area-inset-right))}}

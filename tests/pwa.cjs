@@ -66,7 +66,8 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
     await ready();
     console.log('Offline reopen OK');
     const snap=async name=>{await page.waitForTimeout(500);await page.screenshot({path:path.join('build',name+'.png')})};
-    await page.click('[data-do=mode0]');await page.click('[data-do=back]');
+    await require('./nerves.cjs')(page,snap);
+    if(process.argv.includes('--nerves')){assert.deepEqual(errors,[]);return}
     if(safari){
       await page.click('[data-do=mode3]');
       await page.click('[data-do=step2]');

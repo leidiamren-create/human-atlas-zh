@@ -76,3 +76,21 @@ body:has([role=dialog],.detail-sheet,.search-panel) #study-tools{display:none}
  #study-tools button{grid-auto-flow:column;align-items:center;min-height:32px}
  #study-tools svg{height:15px;width:15px}
 }
+
+#study.neural #study-head,#study.neural #study-card{padding:8px 11px}
+#study.neural .row button{font-size:13px;min-height:34px}
+#study.neural .row{gap:4px}
+#study.neural .row select{font:14px system-ui,sans-serif;min-width:0;flex:4;color:#165b49;border:1px solid #b8d7ce;border-radius:10px;background:white;padding:6px;white-space:nowrap}
+#study.neural .row button:disabled{opacity:.45}
+#study.neural small{display:block;margin-top:6px}
+#atlas-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#atlas-labels svg{position:absolute;top:0;left:0;fill:#207454}
+#atlas-labels path{stroke:#436b60;stroke-width:.8;opacity:.75}
+#study #atlas-labels button{position:absolute;min-width:0;pointer-events:auto;min-height:26px;padding:2px;font-size:11px;line-height:1.15;font-weight:600;color:#174937;border-radius:7px;background:#ffffffed;box-shadow:0 1px 4px #163a3012}
+#study #atlas-labels button:active{background:#c7e7d8}
+@media(orientation:landscape) and (max-height:620px){
+ #study.neural #study-head{max-height:134px}
+ #study.neural #study-card{top:auto;bottom:6px}
+ #study.neural .row button{min-height:30px;padding:2px}
+}
+@media(max-width:355px){#study.neural .row button{font-size:12px}}

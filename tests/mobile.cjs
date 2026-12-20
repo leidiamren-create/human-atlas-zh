@@ -29,7 +29,7 @@ module.exports=async(p,snap)=>{
  await click('mode2');await click('joint3');await click('back');
  await p.getByLabel('搜索解剖结构').click();
  const search=p.locator('input:not([type=range]):visible').first();
- for(let name of ['背阔肌','腹直肌','手第1蚓状肌','咬肌','趾短伸肌','足骨间背侧肌','咽下缩肌','坐骨神经','阔筋膜张肌','肱三头肌','翼外肌']){
+ for(let name of ['背阔肌','腹直肌','手第1蚓状肌','咬肌','趾短伸肌','足骨间背侧肌','咽下缩肌','坐骨神经','枕大神经','肩胛背神经','前臂后皮神经','臀下神经','腓肠神经','脊神经后支','阔筋膜张肌','肱三头肌','翼外肌']){
    await search.fill(name);await p.waitForTimeout(200);let count=await p.getByText(new RegExp(name)).count();console.log(name,count);assert(count>0);
  }
  await snap('search5');await p.getByText(/左翼外肌上头/).first().click();await snap('detail5');assert.match(await p.locator('body').innerText(),/颞下颌/);await p.getByText('单独显示',{exact:true}).first().click();await snap('isolated');assert.deepEqual(errors,[]);console.log('PASS')

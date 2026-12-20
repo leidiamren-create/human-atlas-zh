@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict');
+module.exports=async(p,snap)=>{
+  const click=cmd=>p.locator('[data-do="'+cmd+'"]').click();
+  const list=p.locator('#nerve-list');
+  const choose=async value=>{
+    await list.selectOption(value);
+    await p.waitForTimeout(200);
+    assert.equal(await list.inputValue(),value);
+  };
+  await click('mode0');
+  assert.equal(await p.locator('[data-do=orient1].chosen').count(),1);
+  await p.locator('[data-nerve]').first().waitFor({timeout:6000});
+  await snap('neural-back');
+  await p.locator('[data-nerve]').first().click();
+  assert(await list.inputValue());
+  await click('unpick');
+  await click('region4');
+  await snap('neural-trunk');
+  await choose('ZH-left-t5-dorsal-ramus');
+  await click('focus');await snap('neural-focus');
+  await click('unpick');
+  await click('orient0');await snap('neural-front');
+  await click('region1');await choose('ZA-N-left-radial-nerve');
+  await click('orient1');await snap('neural-arm');
+  await click('region2');await choose('ZA-N-left-sciatic-nerve');
+  await click('orient2');await snap('neural-leg');
+  await click('region5');await snap('neural-head');
+  await click('region3');await snap('neural-sole');
+  await click('region0');await click('orient1');
+  await p.setViewportSize({width:844,height:390});await snap('neural-wide');
+  await click('annotate');await click('context');
+  await p.waitForTimeout(300);assert.equal(await p.locator('[data-nerve]').count(),0);
+  await p.setViewportSize({width:390,height:844});await snap('neural-naked');
+  await click('context');await click('annotate');
+  await click('back');
+  console.log('Nerve controls PASS');
+};

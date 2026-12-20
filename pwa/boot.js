@@ -126,6 +126,15 @@
     });
     if(sw.controller){sw.controller.postMessage('status');launch()}
     reg=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
+    // A desktop shortcut may resume an existing tab rather than navigating.
+    let checked=Date.now();
+    function checkUpdate(){
+      if(document.hidden||!navigator.onLine||Date.now()-checked<60000||reg.installing||reg.waiting)return;
+      checked=Date.now();
+      reg.update().catch(()=>{});
+    }
+    document.addEventListener('visibilitychange',checkUpdate);
+    window.addEventListener('online',checkUpdate);
     if(reg.waiting)updateReady();
     reg.addEventListener('updatefound',()=>monitor(reg.installing));
     monitor(reg.installing);

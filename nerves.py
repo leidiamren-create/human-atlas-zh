@@ -1,91 +1,156 @@
-"""Teaching paths in BodyParts3D coordinates, millimetres. No FMA IDs are assigned."""
-from math import cos, sin, pi, sqrt
-import struct
+"""Register Z-Anatomy nerve curves, source ganglia and authored reference paths."""
+from math import cos, sin, pi, sqrt, dist, ceil
+from pathlib import Path
+import gzip, json, re, struct
+from nerve_paths import courses
+
+ROOT = Path(__file__).resolve().parent
+
+def clamp(t):
+    return min(1, max(0, t))
 
 
-def paths():
-    # Each group may contain multiple joined branches, mirrored to both sides.
-    yield 'Spinal cord', '脊髓', 6, [[(0,1547,-43),(0,1500,-36),(0,1440,-49),(0,1360,-71),(0,1280,-79),(0,1180,-53),(0,1110,-32)]], False
-    yield 'Cauda equina', '马尾', 1.1, [[(0,1120,-34),(i*2,1060,-29),(i*3,1000,-47),(i*4,944+abs(i)*11,-66)] for i in range(-3,4)], False
-    arm = (135,1358,-18)
-    yield 'Brachial plexus', '臂丛', 2.2, [[(3,y,-44),(42,y-12,-22),(95,1402+(y-1460)*.3,2),arm] for y in (1480,1468,1456,1444,1432)], True
-    yield 'Axillary nerve', '腋神经', 2.3, [[arm,(156,1351,-48),(191,1364,-64),(205,1342,-42)]], True
-    yield 'Musculocutaneous nerve', '肌皮神经', 2.1, [[arm,(167,1307,-19),(201,1210,-13),(233,1122,-11)]], True
-    yield 'Median nerve', '正中神经', 2.6, [[arm,(171,1260,-21),(198,1120,-14),(228,1020,13),(257,880,34),(267,807,45)]], True
-    yield 'Ulnar nerve', '尺神经', 2.5, [[arm,(167,1240,-46),(183,1116,-55),(203,1060,-14),(235,881,30),(236,805,43)]], True
-    yield 'Radial nerve', '桡神经', 2.5, [[arm,(169,1300,-56),(207,1210,-57),(237,1126,-27),(248,1030,-5),(280,892,15),(296,841,23)]], True
-    yield 'Intercostal nerves', '肋间神经', 1.35, [[(9,1430-i*23,-64),(74,1428-i*23,-85),(110+min(i,5)*7,1400-i*25,-31),(95,1370-i*25,71),(21,1373-i*25,99)] for i in range(1,12)], True
-    yield 'Lumbar plexus', '腰丛', 2.1, [[(5,y,-35),(26,y-10,-18),(52,979,1)] for y in (1120,1090,1060,1030)], True
-    yield 'Femoral nerve', '股神经', 3, [[(52,979,1),(79,899,29),(73,826,30),(69,705,23)]], True
-    yield 'Saphenous nerve', '隐神经', 1.8, [[(69,705,23),(48,561,6),(26,447,-6),(39,273,13),(45,80,-12),(60,45,57)]], True
-    yield 'Obturator nerve', '闭孔神经', 2.2, [[(52,979,1),(36,904,1),(47,851,17),(32,720,2)]], True
-    yield 'Sacral plexus', '骶丛', 2.4, [[(12,y,-54),(39,y-5,-42),(68,870,-65)] for y in (1000,972,948,925,905)], True
-    yield 'Sciatic nerve', '坐骨神经', 4.6, [[(68,870,-65),(87,803,-64),(80,653,-43),(82,505,-51)]], True
-    yield 'Common fibular nerve', '腓总神经', 2.8, [[(82,505,-51),(106,457,-59),(121,420,-47),(116,399,-18)]], True
-    yield 'Superficial fibular nerve', '腓浅神经', 1.8, [[(116,399,-18),(118,310,-17),(106,177,-1),(94,81,1),(119,49,67)]], True
-    yield 'Deep fibular nerve', '腓深神经', 1.9, [[(116,399,-18),(90,355,0),(83,200,14),(78,84,4),(96,53,44),(114,32,97)]], True
-    ankle = (60,41,-23)
-    yield 'Tibial nerve', '胫神经', 3, [[(82,505,-51),(73,426,-58),(74,312,-34),(65,161,-32),(50,78,-42),ankle]], True
-    yield 'Medial plantar nerve', '足底内侧神经', 1.9, [[ankle,(69,28,3),(80,19,52),(98,13,90)],[(80,19,52),(103,15,67),(126,12,98)]], True
-    yield 'Lateral plantar nerve', '足底外侧神经', 1.9, [[ankle,(87,24,-4),(119,16,21),(150,13,58)],[(119,16,21),(111,22,44),(96,24,57)]], True
+def register(x, h, back):
+    # Landmark offsets in mm. Blend continuously at wrist/ankle and pelvis.
+    side = -1 if x < 0 else 1
+    x, z = abs(x), -back
+    arm = clamp((x - 138) / 62) * clamp((h-590)/90)
+    foot = clamp((145-h)/75)
+    leg = clamp((980-h)/140) * (1-arm)
+    height = h + 8 + arm*10 + leg*(12*clamp(h/400)-8*foot)
+    base = complex(x*.98-3*arm, z-4+5*arm+14*leg)
+    # Horizontal rotation from metatarsals 1-5 and calcaneus.
+    aligned = (complex(x,z)-complex(94.913,26.053))*complex(.973,-.23)+complex(105.916,30.666)
+    p = base*(1-foot)+aligned*foot
+    return (side*p.real,height,p.imag)
 
 
-def unit(v):
-    length = sqrt(sum(x*x for x in v))
-    return [x/length for x in v]
+def norm(v):
+    mag=sqrt(sum(x*x for x in v))
+    return [x/mag for x in v] if mag else [0,1,0]
 
 
 def cross(a,b):
-    return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]
+    return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 
 
-def tube(lines, radius, side):
-    vertices, normals, faces = [], [], []
+def smooth(points):
+    # Catmull-Rom to cubic Bezier in source coordinates.
+    for i,b in enumerate(points):
+        a,c=points[max(0,i-1)],points[min(i+1,len(points)-1)]
+        yield [b, *[tuple(q+s*(r-p)/6 for p,q,r in zip(a,b,c)) for s in (-1,1)]]
+
+
+def tube(lines):
+    pos, normals, faces = [], [], []
+    count=7
+    ring=[(cos(i*2*pi/count),sin(i*2*pi/count)) for i in range(count)]
     for line in lines:
-        pts = [(side*x,y,z) for x,y,z in line]
-        centers = []
-        # Catmull-Rom segments with parallel transported ring frames.
-        for i in range(len(pts)-1):
-            a,b,c,d = pts[max(i-1,0)], pts[i], pts[i+1], pts[min(i+2,len(pts)-1)]
-            for step in range(6):
-                t = step/6
-                centers.append([q+.5*t*((r-p)+t*((2*p-5*q+4*r-s)+t*(3*q-p-3*r+s))) for p,q,r,s in zip(a,b,c,d)])
-        centers.append(pts[-1])
-        u = [1,0,0]
-        for i,center in enumerate(centers):
-            tangent = unit([b-a for a,b in zip(centers[max(i-1,0)],centers[min(i+1,len(centers)-1)])])
-            v = unit(cross(tangent,u))
-            u = cross(v,tangent)
-            start = len(vertices)//3
-            for j in range(10):
-                theta = j*pi/5
-                n = [cos(theta)*a+sin(theta)*b for a,b in zip(u,v)]
-                vertices.extend((a+radius*b)/1000 for a,b in zip(center,n))
+        pts=[]
+        for a,b in zip(line,line[1:]):
+            segments=min(9,max(2,ceil(dist(a[0][:3],b[0][:3])/7)))
+            for j in range(segments):
+                t=j/segments
+                u=1-t
+                pts.append(tuple(u**3*p+3*u*u*t*q+3*u*t*t*r+t**3*s for p,q,r,s in zip(a[0],a[2],b[1],b[0])))
+        pts.append(line[-1][0])
+        centers=[]
+        for x,h,z,r in pts:
+            p=register(x,h,z)
+            if not centers or dist(p,centers[-1][0])>.06:
+                centers.append((p,r))
+        if len(centers)<2:continue
+        u=[1,0,0]
+        for i,(p,radius) in enumerate(centers):
+            left,right=centers[max(i-1,0)][0],centers[min(i+1,len(centers)-1)][0]
+            tangent=norm([b-a for a,b in zip(left,right)])
+            if abs(sum(a*b for a,b in zip(tangent,u)))>.98:
+                u=[0,1,0] if abs(tangent[1])<.9 else [0,0,1]
+            v=norm(cross(tangent,u))
+            u=cross(v,tangent)
+            start=len(pos)//3
+            for j,(co,si) in enumerate(ring):
+                n=[co*a+si*b for a,b in zip(u,v)]
+                pos.extend((a+radius*b)/1000 for a,b in zip(p,n))
                 normals.extend(round(a*32767) for a in n)
                 if i:
-                    a,b = start+j,start+(j+1)%10
-                    faces.extend([a-10,b-10,a,b-10,b,a])
-    return vertices,normals,faces
+                    a,b=start+j,start+(j+1)%count
+                    faces.extend([a-count,b-count,a,b-count,b,a])
+    return pos,normals,faces
 
 
-def append_nerves(atlas, folder):
-    buf = bytearray()
-    def write(data, fmt):
-        offset = len(buf)
+def curves(lines,mirror=False):
+    for raw in lines:
+        if len(raw)<2:continue
+        points=[]
+        for row in raw:
+            radius=min(5,.5+row[9]*.005)
+            points.append([((-1 if mirror else 1)*row[k]/10,row[k+2]/10,row[k+1]/10,radius) for k in (0,3,6)])
+        yield points
+
+
+def ganglia(data):
+    points,faces=data
+    vertices=[register(x/10,z/10,y/10) for x,y,z in points]
+    normals=[[0,0,0] for v in points]
+    for tri in faces:
+        a,b,c=[vertices[i] for i in tri]
+        n=cross([t-u for t,u in zip(b,a)],[t-u for t,u in zip(c,a)])
+        for i in tri:
+            for k in range(3):normals[i][k]+=n[k]
+    return ([f/1000 for p in vertices for f in p],
+            [round(f*32767) for n in normals for f in norm(n)],
+            [i for face in faces for i in face])
+
+
+def append_nerves(atlas,folder):
+    buf=bytearray()
+    def write(data,fmt):
+        offset=len(buf)
         buf.extend(struct.pack('<%d%s'%(len(data),fmt),*data))
         buf.extend(bytes(-len(buf)%4))
         return offset
-    for name,zh,radius,lines,mirror in paths():
-        for side in ([1,-1] if mirror else [1]):
-            pos,norm,idx = tube(lines,radius,side)
-            en = (('Left ' if side==1 else 'Right ')+name.lower() if mirror else name)+' (schematic)'
-            title = (('左' if side==1 else '右') if mirror else '')+zh+'（示意）'
-            uid = 'ZH-'+en.split(' (')[0].replace(' ','-').lower()
-            bounds = [[fn(pos[k::3]) for k in range(3)] for fn in (min,max)]
-            atlas['parts'].append(dict(id=uid,name=en,zh=title,conceptId=uid,system='nervous',
-                chunk=len(atlas['chunks']),positions=write(pos,'f'),normals=write(norm,'h'),
-                indices=write(idx,'I'),vertexCount=len(pos)//3,indexCount=len(idx),bounds=bounds))
-            atlas['concepts'].append(dict(id=uid,name=en,elements=[uid]))
-            atlas['triangles'] += len(idx)//3
+
+    def add(raw,zh,region,geometry,kind):
+        pos,normal,idx=geometry
+        side=raw[-1] if raw.endswith(('.l','.r')) else None
+        name=raw[:-2] if side else raw
+        en=({'l':'Left ','r':'Right '}.get(side,'')+name.lower()).capitalize() if side else name
+        label={'l':'左','r':'右'}.get(side,'')+zh
+        schematic=kind!='source'
+        uid=('ZH-' if schematic else 'ZA-N-')+re.sub('[^a-z0-9]+','-',en.lower()).strip('-')
+        if schematic:
+            en+=' (schematic)'
+            label+='（示意）'
+        assert idx and len(normal)==len(pos),raw
+        bounds=[[fn(pos[k::3]) for k in range(3)] for fn in (min,max)]
+        atlas['parts'].append(dict(id=uid,name=en,zh=label,conceptId=uid,system='nervous',
+            nerveRegion=region,nerveSource=kind,chunk=len(atlas['chunks']),
+            positions=write(pos,'f'),normals=write(normal,'h'),indices=write(idx,'I'),
+            vertexCount=len(pos)//3,indexCount=len(idx),bounds=bounds))
+        atlas['concepts'].append(dict(id=uid,name=en,elements=[uid]))
+        atlas['triangles']+=len(idx)//3
+
+    names={}
+    for row in (ROOT/'nerve_names.txt').read_text('utf8').splitlines():
+        key,zh,region=row.split('|')
+        names[key]=(zh,int(region))
+    source,mesh=json.loads(gzip.decompress((ROOT/'assets/za-nerve-curves.gz').read_bytes()))
+    for raw,lines in source.items():
+        key=raw if raw=='Cauda equina' else raw[:-2]
+        if key in ('Ophthalmic nerve','Optic nerve (II)','Trochlear nerve (IV)'):
+            continue  # Already present in BodyParts3D.
+        runs=list(curves(lines))
+        if raw=='Cauda equina':
+            runs.extend(curves(lines,True))
+        add(raw,*names[key],tube(runs),'source')
+        if raw=='Cochlear nerve.l':
+            add('Cochlear nerve.r',*names[key],tube(curves(lines,True)),'mirror')
+    for raw,data in mesh.items():
+        add(raw,*names[raw[:-2]],ganglia(data),'source')
+    for name,zh,region,radius,lines in courses():
+        for side,suffix in ([(1,'')] if name in ('Spinal cord','Filum terminale') else [(1,'.l'),(-1,'.r')]):
+            runs=[list(smooth([(side*x,y,z,radius) for x,y,z in line])) for line in lines]
+            add(name+suffix,zh,region,tube(runs),'diagram')
     (folder/'paths.bin').write_bytes(buf)
     atlas['chunks'].append(dict(url='/models/paths.bin',bytes=len(buf)))

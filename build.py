@@ -31,10 +31,10 @@ def adapt(code):
     replace('if(!_e.up(t.pointerId,t.clientX,t.clientY)||!u)return;', 'if(!_e.up(t.pointerId,t.clientX,t.clientY)||!u||study.pick(t))return;')
     replace('me.disconnect(),x.dispose()', 'study.dispose(),me.disconnect(),x.dispose()')
     replace('个模型部件 ', '个部件（含走行示意） ')
-    replace('数据模型未作医学修订。','0.5 新增全身运动与肌肉细分，新增肌肉网格来自 Z-Anatomy 及 Johan Bellander 的 BodyExplorer（CC BY-SA 4.0，已做坐标转换与配准）。颜色仅示意肌群分工，非肌电测量。0.4 版修正了部分肌肉分组，增加神经走行、足底分层与关节运动教学示意。自绘路径标有“示意”，不代表实测位置。')
+    replace('数据模型未作医学修订。','0.6 神经专题增加双侧周围神经和背面标注，使用 Z-Anatomy 曲线与神经节（CC BY-SA 4.0），经配准、重建和显示加粗。示意走行不代表实际深度。0.5 新增全身运动与肌肉细分，新增肌肉网格来自 Z-Anatomy 及 Johan Bellander 的 BodyExplorer（CC BY-SA 4.0，已做坐标转换与配准）。颜色仅示意肌群分工，非肌电测量。0.4 版修正了部分肌肉分组，增加神经走行、足底分层与关节运动教学示意。自绘路径标有“示意”，不代表实测位置。')
     replace('te=y?S(y.name):null','te=y?(muscleNote(y.name)??S(y.name)):null')
     replace('href:`https://lifesciencedb.jp/bp3d/`,target:`_blank`,rel:`noreferrer`,children:[`解剖模型来源：BodyParts3D `',
-            'href:y?.id.startsWith("ZA-")?"https://github.com/Z-Anatomy/Models-of-human-anatomy":"https://lifesciencedb.jp/bp3d/",target:`_blank`,rel:`noreferrer`,children:[y?.id.startsWith("ZA-")?"Z-Anatomy · CC BY-SA 4.0 ":"BodyParts3D · CC BY 4.0 "')
+            'href:y?.nerveSource||y?.id.startsWith("ZA-")?"https://github.com/Z-Anatomy/Models-of-human-anatomy":"https://lifesciencedb.jp/bp3d/",target:`_blank`,rel:`noreferrer`,children:[y?.nerveSource?"神经走行 · CC BY-SA 4.0 ":y?.id.startsWith("ZA-")?"Z-Anatomy · CC BY-SA 4.0 ":"BodyParts3D · CC BY 4.0 "')
     return code
 
 
@@ -91,6 +91,7 @@ def web(apk):
     with (WEB/'ATTRIBUTION.md').open('a',encoding='utf8',newline='\n') as f:
         f.write('\n0.4 adds independently drawn schematic paths (ZH- prefix), layer corrections, foot studies and illustrative joint motion. No clinical validation.\n')
         f.write((ROOT/'MUSCLES.md').read_text('utf8'))
+        f.write('\n'+(ROOT/'NERVES.md').read_text('utf8'))
     print(len(atlas['parts']),'meshes',len(names),'additional labels')
 
 
