@@ -58,22 +58,38 @@ Z-Anatomy — The libre 3D atlas of anatomy — CC BY-SA 4.0。基于 BodyParts3
 
 [腹壁肌](https://teachmeanatomy.info/abdomen/muscles/abdominal-wall/)、[背阔肌和斜方肌](https://teachmeanatomy.info/upper-limb/muscles/shoulder/extrinsic/)、[咀嚼肌](https://teachmeanatomy.info/head/muscles/mastication/)、[手内在肌](https://teachmeanatomy.info/upper-limb/muscles/hand/)、[足内在肌](https://teachmeanatomy.info/lower-limb/muscles/foot/)。文字与动画仅供学习。
 
-# 0.6.1 神经系统模型说明
+# 0.6.2 神经系统模型说明
 
-神经专题默认从背面观察，提供正面、背面、侧面、中文引线、骨骼参照和聚焦功能。七个区域包括全身、头颈、躯背、脊髓、上肢、下肢和足底。引线只显示适合当前画面的一部分名称。点击下拉框可以查看当前区域收录的神经，点选后会显示模型来源。在「脊髓」分区点「聚焦」可以单独观察选中的内部结构。
+从「神经」进入背面全景。上排切换全身、头颈、躯背、脊髓、上肢和下肢。第二排「细分支」可以直接放大面部、前臂、手指、小腿和足趾，切换左侧和右侧。足趾近景默认从足底观察。骨骼和名称标注可以关闭。
 
-## 使用哪些数据
+在模型上点选一段，或通过下拉框选组，再用「上一段」「下一段」或段号逐段查看。青绿色代表当前选中项。「聚焦」单独显示选中的网格，「全景」恢复周围结构。手足近景用紫色区分指背、趾背等部分分支，配色仅辅助区分相邻网格。
 
-共 416 个神经系统网格，包含脑区、左右侧、分支组、神经节和传导束。网格数不能作为人体神经总数。这个版本只使用两个解剖模型的原有走行，未加入图示描线、手绘补支或人工补出的对侧结构。
+## 模型覆盖
 
-- 沿用 BodyParts3D 4.0 的 139 个网格。保留已有的双侧视神经、滑车神经和眼神经，避免与 Z-Anatomy 重叠。
-- Z-Anatomy 中筛出 246 个神经曲线对象，去掉上述 6 个后导入 240 个。其中马尾按源文件的镜像修改器还原，迷走神经保留两侧不同的走行。右足一个未带后缀的趾底总支经位置及所属集合核对后补上侧别。跳过无长度的孤立控制点。
-- 另导入 37 个 Z-Anatomy 网格，包含两侧脊神经节和交感干神经节、右蜗神经、两侧三叉神经运动根与感觉根，以及 28 个脊髓结构。左蜗神经为曲线，右蜗神经为源文件中的独立网格。脊髓按原有镜像、阵列和曲线变形修改器求值，包含前角、后角、中央管、白质和传导束等。
+共 418 个神经系统对象。两侧分别统计。以下数字按数据组织方式统计，不能相加当作人体神经总数。
 
-## 局限与许可
+- BodyParts3D 4.0 原有 139 个对象。神经专题对眼神经使用分段更细的 Z-Anatomy 版本，隐藏重叠的两个旧对象。
+- Z-Anatomy 中 246 个周围神经源对象由 Blender 直接求值。双侧视神经、滑车神经各为单段，继续使用图谱已有版本。其余 242 组有 807 个独立表面段，131 组可逐段切换，包括原来跳过的双侧眼神经。马尾保留源文件镜像，迷走神经保留两侧差异。右足一个趾底总支在原文件中没有侧别后缀，按位置补上。
+- 两侧脊神经节、交感干神经节另有 4 组共 78 个独立表面。另有 33 个网格，包括右蜗神经、两侧三叉神经运动根与感觉根，以及通过修改器求值的 28 个脊髓结构。
 
-[Z-Anatomy — The libre 3D atlas of anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy/tree/4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97)，基于 BodyParts3D © The Database Center for Life Science。新增曲线、网格及转换结果依据 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。原有 BodyParts3D 网格保留 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名和许可。
+| 每侧源对象示例 | 网格段数 |
+| --- | ---: |
+| 面神经 | 12 |
+| 眼神经 | 5 |
+| 桡神经指背支 | 7 |
+| 正中神经指掌侧固有支 | 7 |
+| 尺神经指掌侧固有支 | 3 |
+| 足底内侧神经趾底固有支 | 5 |
+| 足底外侧神经趾底固有支 | 5 |
 
-导出使用与 MUSCLES.md 相同的 Z-Anatomy.zip 和 Blender 4.5。命令见 tools/export_nerves.py。控制点、骨性定位和顶点量化到 0.1 mm，保存在 assets/za-nerve-curves.gz 与 assets/za-neural-meshes.gz。nerve_paths.py 解码网格，nerves.py 读取原始贝塞尔曲线并生成管面、转换坐标、配准两套模型。nerve_names.txt 为原名称、中文名和区域索引。
+## 转换与许可
 
-源文件对部分颈、胸、腰、骶神经后支仅设有结构分类，未提供可独立显示的走行。脊神经后根与后支是不同部位。模型没有覆盖全部神经末梢和个体变异。屏幕显示会增强细线，配准和粗细不可用于临床定位。
+[Z-Anatomy — The libre 3D atlas of anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy/tree/4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97)，基于 BodyParts3D © The Database Center for Life Science。衍生网格及转换结果依据 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。原有 BodyParts3D 网格保留 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名和许可。
+
+使用与 MUSCLES.md 相同的 Z-Anatomy.zip 和 Blender 4.5。命令见 tools/export_nerves.py。部分源对象由作者用带截面的曲线建模。导出时调整三角化密度，保留原截面、半径、封口及镜像修改器。assets/za-nerve-curves.gz 沿用旧文件名，现存放量化到 0.02 mm 的顶点与三角面，assets/za-neural-meshes.gz 保留 0.1 mm 量化。量化步长不代表解剖精度。
+
+nerve_paths.py 按三角面共享顶点分离网格，把重复边缘的封口归入所属段。nerves.py 进行骨性定位配准，在同一对象内保存每段的三角面索引范围。网页直接渲染表面，点选按命中三角面定位分段。未按图片描线，未手绘补支。
+
+## 局限
+
+段号仅表示同一源对象内的独立表面，不能推断解剖命名、分叉级别或神经数量。全身视图会增强粗细，近景中较长的主干可能伸出画面。两套模型仍有配准误差。原文件的部分神经后支只有分类，缺少可显示的几何。没有覆盖全部细末梢和个体变异，不可用于临床定位。
