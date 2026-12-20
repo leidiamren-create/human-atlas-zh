@@ -1,0 +1,30 @@
+name: Publish verified Android preview 0.5
+on:
+  push:
+    branches: [main]
+    paths: ['release-0.5.json', '.github/workflows/preview-05.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'leidiamren-create/human-atlas-zh' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.8'
+      - run: python build.py
+      - run: python verify.py
+      - run: python release.py
+      - name: Check signed file and publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $apk = "build/published/HumanAtlas-ZH-0.5-preview.apk"
+          if ((Get-FileHash $apk).Hash -ne "b972b0ec87ef96a127a56b578dad362735526299ad1181c9c61292e1b7aa6603") { throw "APK mismatch" }
+          gh release create v0.5-preview $apk --target $env:GITHUB_SHA --prerelease --title "HumanAtlas 中文版 0.5 · 全身运动与肌肉细分" --notes-file RELEASE.md

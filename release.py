@@ -8,8 +8,8 @@ import argparse, base64, hashlib, json, struct, zipfile, zlib
 from pathlib import Path
 from build import OUT, ROOT
 
-receipt = ROOT/'release-0.4.json'
-apk = OUT/'HumanAtlas-ZH-0.4-preview.apk'
+receipt = ROOT/'release-0.5.json'
+apk = OUT/'HumanAtlas-ZH-0.5-preview.apk'
 sha = lambda data: hashlib.sha256(data).hexdigest()
 
 def make():

@@ -1,6 +1,8 @@
 """Build the offline web app or a signed Android APK from the pinned preview."""
 from pathlib import Path
 import argparse, hashlib, json, os, shutil, subprocess, urllib.request, zipfile
+from muscle_names import name_muscles, translate
+from supplement import extend
 from nerves import append_nerves
 
 ROOT = Path(__file__).resolve().parent
@@ -24,12 +26,15 @@ def adapt(code):
     replace('function H(e){let t=e.toLowerCase().trim();','function H(e){let t=e.toLowerCase().trim();if(studyNames[t])return studyNames[t];')
     replace('1.8*t.clientHeight/Math.max(160,t.clientHeight-350)','1.87*t.clientHeight/Math.max(140,t.clientHeight-425)')
     replace('n>.1||r?.85:.68,0),b.position','n>.1?.85:r?.85-.021*(c-1):.68,0),b.position')
-    replace('let be=new Vx,xe=-1,Se=', 'const study=mountStudy({atlas:e,renderer:v,scene:y,camera:b,controls:x,meshes:V,Mesh:T_,Material:dx,Scene:$b,Light:Bx,Raycaster:tS,Vector:Q,title:studyTitle,refresh:()=>{l=!0},ready:()=>u});let be=new Vx,xe=-1,Se=')
+    replace('let be=new Vx,xe=-1,Se=', 'const study=mountStudy({atlas:e,renderer:v,scene:y,camera:b,controls:x,meshes:V,Mesh:T_,Material:dx,Scene:$b,Light:Bx,Raycaster:tS,Vector:Q,Attr:Xg,Geometry:s_,Cylinder:lx,title:studyTitle,refresh:()=>{l=!0},ready:()=>u});let be=new Vx,xe=-1,Se=')
     replace('c=requestAnimationFrame(Se);let r=', 'c=requestAnimationFrame(Se);if(study.frame())return;let r=')
     replace('if(!_e.up(t.pointerId,t.clientX,t.clientY)||!u)return;', 'if(!_e.up(t.pointerId,t.clientX,t.clientY)||!u||study.pick(t))return;')
     replace('me.disconnect(),x.dispose()', 'study.dispose(),me.disconnect(),x.dispose()')
     replace('个模型部件 ', '个部件（含走行示意） ')
-    replace('数据模型未作医学修订。','0.4 版修正了部分肌肉分组，增加神经走行、足底分层与关节运动教学示意。自绘路径标有“示意”，不代表实测位置。')
+    replace('数据模型未作医学修订。','0.5 新增全身运动与肌肉细分，新增肌肉网格来自 Z-Anatomy 及 Johan Bellander 的 BodyExplorer（CC BY-SA 4.0，已做坐标转换与配准）。颜色仅示意肌群分工，非肌电测量。0.4 版修正了部分肌肉分组，增加神经走行、足底分层与关节运动教学示意。自绘路径标有“示意”，不代表实测位置。')
+    replace('te=y?S(y.name):null','te=y?(muscleNote(y.name)??S(y.name)):null')
+    replace('href:`https://lifesciencedb.jp/bp3d/`,target:`_blank`,rel:`noreferrer`,children:[`解剖模型来源：BodyParts3D `',
+            'href:y?.id.startsWith("ZA-")?"https://github.com/Z-Anatomy/Models-of-human-anatomy":"https://lifesciencedb.jp/bp3d/",target:`_blank`,rel:`noreferrer`,children:[y?.id.startsWith("ZA-")?"Z-Anatomy · CC BY-SA 4.0 ":"BodyParts3D · CC BY 4.0 "')
     return code
 
 
@@ -65,20 +70,28 @@ def web(apk):
         if name.endswith('iliotibial tract'):
             part['system']='connective'
     append_nerves(atlas,folder)
+    extend(atlas,folder)
+    name_muscles(atlas)
+    for c in atlas['concepts']:
+        label=translate(c['name'])
+        if label: names[c['name'].lower()]=label
     for part in atlas['parts']:
         if 'zh' in part:
             names[part['name'].lower()]=part['zh']
     (folder/'atlas.json').write_text(json.dumps(atlas,ensure_ascii=False,separators=(',',':')),encoding='utf8')
     js = WEB/'assets/index-BlBWXim5.js'
-    prefix = "import {mountStudy,labels} from './study.js';const studyTitle=H;const studyNames=Object.assign(Object.create(null),labels,"+json.dumps(names,ensure_ascii=False)+");\n"
+    prefix = "import {muscleNote} from './notes.js';import {mountStudy,labels} from './study.js';const studyTitle=H;const studyNames=Object.assign(Object.create(null),labels,"+json.dumps(names,ensure_ascii=False)+");\n"
     js.write_text(prefix+adapt(js.read_text('utf8')),encoding='utf8',newline='\n')
+    shutil.copyfile(ROOT/'notes.js',js.with_name('notes.js'))
+    shutil.copyfile(ROOT/'workout.js',js.with_name('workout.js'))
     shutil.copyfile(ROOT/'study.js',js.with_name('study.js'))
     shutil.copyfile(ROOT/'study.css',js.with_name('study.css'))
     html = WEB/'index.html'
     html.write_text(html.read_text('utf8').replace('</head>','<link rel="stylesheet" href="/assets/study.css"></head>'),encoding='utf8',newline='\n')
     with (WEB/'ATTRIBUTION.md').open('a',encoding='utf8',newline='\n') as f:
         f.write('\n0.4 adds independently drawn schematic paths (ZH- prefix), layer corrections, foot studies and illustrative joint motion. No clinical validation.\n')
-    print(len(atlas['parts']),'meshes',len(names),'schematic paths')
+        f.write((ROOT/'MUSCLES.md').read_text('utf8'))
+    print(len(atlas['parts']),'meshes',len(names),'additional labels')
 
 
 def android():
@@ -103,7 +116,7 @@ def android():
             if path.is_file():
                 z.write(path,path.relative_to(OUT).as_posix())
     run(bt/('zipalign'+ext),'-f','-p','4','base.apk','aligned.apk')
-    result = 'HumanAtlas-ZH-0.4-preview.apk'
+    result = 'HumanAtlas-ZH-0.5-preview.apk'
     run(bt/('apksigner'+cmd),'sign','--ks',key,'--ks-pass','env:ATLAS_PASS','--out',result,'aligned.apk')
     run(bt/('apksigner'+cmd),'verify','--verbose','--print-certs',result)
     run(bt/('zipalign'+ext),'-c','-p','4',result)

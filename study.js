@@ -1,3 +1,4 @@
+import {createWorkout} from './workout.js';
 // The viewer reuses the baseline renderer and geometry. Only crossing muscles
 // receive local buffers, so exiting a study restores the original pose.
 export const labels = {
@@ -63,10 +64,11 @@ const actions = [
  ['踝','背屈',0,-18,/tibialis anterior/,/extensor hallucis longus|extensor digitorum longus/,'胫骨前肌','拇长伸肌、趾长伸肌','脚尖上抬，足背靠近小腿前侧。','腓深神经'],
  ['踝','跖屈',0,32,/soleus|gastrocnemius/,/flexor hallucis longus|fibularis longus/,'腓肠肌、比目鱼肌','拇长屈肌、腓骨长肌等','提踵时脚跟抬起。图中固定小腿显示足部方向。','胫神经、腓浅神经']
 ];
-const layers=[/abductor hallucis|flexor digitorum brevis|abductor digiti minimi/,/flexor accessorius|lumbrical/,/flexor hallucis brevis|adductor hallucis|flexor digiti minimi brevis|opponens digiti minimi/,/plantar interosseous/];
+const layers=[/abductor hallucis|flexor digitorum brevis|abductor digiti minimi/,/flexor accessorius|lumbrical/,/flexor hallucis brevis|adductor hallucis|flexor digiti minimi brevis|opponens digiti minimi/,/plantar interosseous|dorsal interossei of foot/];
 const layerNames=['浅层','第二层','第三层','深层'];
-const notes=['拇展肌、趾短屈肌与小趾展肌覆盖足底浅面。','足底方肌协助屈趾，蚓状肌参与跖趾关节屈曲。','观察拇短屈肌、拇收肌和小趾短屈肌。','足底骨间肌使第 3 至 5 趾向第二趾靠拢。'];
+const notes=['拇展肌、趾短屈肌与小趾展肌覆盖足底浅面。','足底方肌协助屈趾，蚓状肌参与跖趾关节屈曲。','观察拇短屈肌、拇收肌和小趾短屈肌。','足底骨间肌使第 3 至 5 趾向第二趾靠拢，足背骨间肌帮助足趾外展。'];
 const icons=[
+ '<path d="M4 4h16M7 4v4l5 4 5-4V4m-5 8v4m0 0-4 5m4-5 4 5"/><circle cx="12" cy="8" r="1.8"/>',
  '<path d="M12 3v17m0-12L6 5 3 9m9-1 6-3 3 4M6 5l-2 9m14-9 2 9m-8-2-5 5-1 4m6-9 5 5 1 4"/>',
  '<path d="M8 21c-5-2-2-6-3-9C2 4 10 4 12 8s-1 6 0 9-1 5-4 4Z"/><circle cx="5" cy="4" r="1.8"/><circle cx="10" cy="3" r="1"/><circle cx="14" cy="4" r=".8"/><circle cx="17" cy="6" r=".6"/>',
  '<path d="m4 18 8-3 5-10M4 11a8 8 0 0 1 6-7m-4 0 4 0-1 4"/><circle cx="12" cy="15" r="2"/><circle cx="17" cy="5" r="2"/>'
@@ -75,7 +77,7 @@ const button=(name,cmd,selected=false)=>'<button type="button" data-do="'+cmd+'"
 const group=(items,cmd,idx)=>items.map((name,i)=>button(name,cmd+i,i===idx)).join('');
 const rgb={bone:0xe1ceaa,main:0xdb4938,aid:0x148c84,muscle:0xc48171,nerve:0xce830c,selected:0x177f87};
 
-export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Material,Scene,Light,Raycaster,Vector,title,refresh,ready}){
+export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Material,Scene,Light,Raycaster,Vector,Attr,Geometry,Cylinder,title,refresh,ready}){
   const ui=document.createElement('div'), canvas=renderer.domElement;
   ui.id='study'; document.body.append(ui);
   const stage=new Scene(),ray=new Raycaster(),items=[],materials=new Map();
@@ -85,12 +87,12 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
   }
   let mode=-1,action=0,layer=0,side=0,region=0,all=false,context=true,nerve=false;
   let playing=false,phase=0,cycle=0,speed=1,last=0,dirty=true,saved,fit=true,shown=false;
-  const names=['神经','足底','动作'];
+  let workout=null;const names=['神经','足底','关节','运动'];
   const current=()=>actions[action],joint=()=>joints[current()[0]];
   const show=()=>{dirty=true};
   controls.addEventListener('change',show);
   function home(){
-    ui.innerHTML='<nav id="study-tools" aria-label="专题浏览">'+names.map((name,i)=>button('<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[i]+'</svg>'+name,'mode'+i)).join('')+'</nav>';
+    ui.innerHTML='<nav id="study-tools" aria-label="专题浏览">'+names.map((name,i)=>button('<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[(i+1)%4]+'</svg>'+name,'mode'+i)).join('')+'</nav>';
     shown=true;
   }
   function panel(){
@@ -242,6 +244,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     controls.update();fit=false;dirty=true;
   }
   function close(){
+    workout?.dispose();workout=null;
     clear();mode=-1;playing=false;
     document.body.classList.remove('studying');
     camera.clearViewOffset();
@@ -256,10 +259,15 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
   }
   ui.onclick=e=>{
     const cmd=e.target.closest('button')?.dataset.do;if(!cmd)return;
+    if(workout)return workout.click(cmd);
     const i=Number(cmd.slice(-1));
     if(cmd.startsWith('mode')){
       saved={position:camera.position.clone(),target:controls.target.clone(),auto:controls.autoRotate,view:camera.view&&{...camera.view}};
       controls.autoRotate=false;document.body.classList.add('studying');mode=i;context=true;
+      if(mode===3){
+        workout=createWorkout({ui,atlas,meshes,Mesh,Material,Vector,Attr,Geometry,Cylinder,stage,renderer,camera,controls,title,close,button});
+        return;
+      }
       if(mode===2)resetMotion();
     }else if(cmd==='back')return close();
     else if(cmd==='fit'){fit=true;return}
@@ -276,6 +284,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     rebuild();
   };
   ui.oninput=e=>{
+    if(workout)return workout.input(e.target.value);
     playing=false;phase=Number(e.target.value)/1000;dirty=true;
     ui.querySelector('[data-do=play]').textContent='播放';
   };
@@ -294,6 +303,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     frame(){
       if(!shown&&ready())home();
       if(mode<0)return false;
+      if(workout){workout.frame();return true}
       const now=performance.now(),dt=Math.min(.08,(now-last)/1000);last=now;
       if(fit)frameView();
       controls.update();
@@ -309,6 +319,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
       renderer.render(stage,camera);dirty=false;return true;
     },
     pick(e){
+      if(workout)return workout.pick(e);
       if(mode<0)return false;
       const box=canvas.getBoundingClientRect();
       ray.setFromCamera({x:2*(e.clientX-box.left)/box.width-1,y:1-2*(e.clientY-box.top)/box.height},camera);
@@ -322,7 +333,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
       dirty=true;return true;
     },
     dispose(){
-      clear();materials.forEach(m=>m.dispose());observer.disconnect();ui.remove();
+      workout?.dispose();clear();materials.forEach(m=>m.dispose());observer.disconnect();ui.remove();
       controls.removeEventListener('change',show);window.removeEventListener('keydown',keydown);delete window.studyBack;
     }
   };

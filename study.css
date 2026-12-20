@@ -43,3 +43,36 @@ body:has([role=dialog],.detail-sheet,.search-panel) #study-tools{display:none}
  #study-head header button,#study-head .row button{min-height:30px;padding:3px}
  #study-head .row{margin-top:3px}
 }
+
+#study-tools{top:calc(50% - 122px)}
+@media(min-width:768px){#study-tools{top:auto}}
+@media(orientation:landscape) and (max-height:620px){#study-tools{top:auto}}
+#study.workout #study-card{padding:9px 12px}
+#study.workout .steps {margin-top:0}
+#study.workout .steps button{min-height:32px;font-size:13px}
+#study.workout .playrow{margin:6px 0}
+#study.workout .cue{font-weight:600;color:#174e52;min-height:39px;font-size:13px;overflow-wrap:anywhere;line-height:1.42}
+#study.workout .efforts{border-top:1px solid #e0e9e7;padding:3px 0}
+#study.workout .efforts button{display:flex;align-items:center;width:100%;gap:8px;min-height:32px;text-align:left;white-space:normal;padding:3px 6px;background:none;font-size:13px}
+#study.workout .efforts button[aria-pressed=true]{background:#e2eeee;box-shadow:inset 0 0 0 1px #8ab3b0}
+#study.workout .efforts i{width:10px;height:10px;border-radius:50%;background:#e5412c;flex-shrink:0}
+#study.workout .efforts button:nth-child(2) i{background:#ee971a}
+#study.workout .efforts button:nth-child(3) i{background:#12978c}
+#study.workout .efforts b{white-space:nowrap}
+#study.workout small{font-size:11px}
+@media(orientation:landscape) and (max-height:620px){
+ #study.workout #study-card{top:97px;max-height:calc(100% - 102px);padding:6px 9px}
+ #study.workout .efforts button{font-size:12px;min-height:28px}
+ #study.workout .cue{min-height:35px;font-size:12px}
+}
+@media(max-height:710px){#study.workout .efforts button{min-height:26px}#study.workout .playrow{margin:2px 0}}
+
+@media(orientation:portrait) and (max-height:760px){
+ #study-tools{top:calc(50% - 135px);gap:2px}
+ #study-tools button{padding:5px}
+}
+@media(orientation:portrait) and (max-height:640px){
+ #study-tools{top:184px}
+ #study-tools button{grid-auto-flow:column;align-items:center;min-height:32px}
+ #study-tools svg{height:15px;width:15px}
+}
