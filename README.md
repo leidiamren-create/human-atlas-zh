@@ -31,7 +31,7 @@ python -m http.server 8080 --bind 127.0.0.1 --directory build/assets/web
 
 `verify.py` 检查全部网格的有限坐标、边界、索引、图层与白盘移除情况。已在桌面 Chrome 的移动视口测试触摸选取、搜索及横竖屏，尚未在 Android 真机验收。
 
-0.4 的签名包可以在 Windows x64、CPython 3.14（zlib-ng）下运行 `python build.py` 和 `python release.py` 复原。发布清单保存 APK 的公开签名、已编译的 Android 外壳、ZIP 元数据与资源摘要。任何文件不匹配都会终止发布。校验值为 `18f78c820d8b836b81986856eec4bda629360e0a03cf81f2812c645cf039d493`。
+0.4 的签名包可以在 Windows x64、CPython 3.14.8（zlib-ng）下运行 `python build.py` 和 `python release.py` 复原。发布清单保存 APK 的公开签名、已编译的 Android 外壳、ZIP 元数据与资源摘要。任何文件不匹配都会终止发布。校验值为 `18f78c820d8b836b81986856eec4bda629360e0a03cf81f2812c645cf039d493`。
 
 ## 来源与许可
 
