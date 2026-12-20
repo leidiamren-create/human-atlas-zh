@@ -6,6 +6,12 @@
 
 0.4 显示为「人体图谱·研习」，包名为 `org.humanatlas.zh.study`。由于 0.3 的签名密钥未随仓库提供，此版本使用独立签名和包名，可与 [0.3 预览版](https://github.com/leidiamren-create/human-atlas-zh/releases/tag/v0.3-preview) 并排安装。
 
+<p align="center">
+  <img src="docs/sole.png" width="31%" alt="左足足底浅层肌群">
+  <img src="docs/nerves.png" width="31%" alt="全身神经走行与骨骼参照">
+  <img src="docs/peak0.png" width="31%" alt="屈肘演示及主力肌与协同肌图例">
+</p>
+
 ## 浏览方法
 
 - **足底**　移除了原场景里的地面、圆台和圆环，可直接把人体转到下方。一键切换左足、右足或双足，按四个肌层观察，点按读取名称，可叠加足底内外侧神经示意。
