@@ -50,7 +50,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
     assert.match(await page.locator('#offline-state').innerText(),/已保存/);
     await page.click('#dismiss');
     if(!process.env.ATLAS_URL&&!safari){
-      assert.equal([...counts].filter(([n])=>n.endsWith('.bin')).length,17);
+      assert.equal([...counts].filter(([n])=>n.endsWith('.bin')).length,18);
       assert([...counts].filter(([n])=>n.endsWith('.bin')&&!n.startsWith('models/body-0-')).every(([,n])=>n===1));
       update=true;
       await page.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update()});

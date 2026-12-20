@@ -43,3 +43,35 @@ content = json.dumps([curves, meshes], sort_keys=True, separators=(',', ':')).en
 target = Path(sys.argv[-1])
 target.write_bytes(gzip.compress(content, compresslevel=9, mtime=0))
 print('Exported', target.stat().st_size, 'bytes')
+
+# Capture the modifier-evaluated meshes, not just the 5 mm spinal cross sections.
+import struct
+graph = bpy.context.evaluated_depsgraph_get()
+blocks = bytearray()
+for o in sorted(bpy.data.objects, key=lambda x:x.name):
+    if o.type != 'MESH':
+        continue
+    name = o.name
+    if name == 'Cochlear nerve':
+        name = 'Cochlear nerve.r'
+    elif name[:-2] in ('Sensory root of trigeminal nerve', 'Motor root of trigeminal nerve') and name[-2:] in ('.l','.r'):
+        pass
+    elif not any(m.type=='CURVE' and m.object and m.object.name=='Medulla-path' for m in o.modifiers):
+        continue
+    obj = o.evaluated_get(graph)
+    mesh = obj.data
+    reverse = obj.matrix_world.to_3x3().determinant() < 0
+    positions = [point(obj.matrix_world @ v.co) for v in mesh.vertices]
+    faces = [list(f.vertices)[::-1 if reverse else 1] for f in mesh.loop_triangles]
+    assert len(positions)<32768 and faces
+    label = name.encode()
+    blocks.extend(struct.pack('<BHI',len(label),len(positions),len(faces)))
+    blocks.extend(label)
+    for rows in [positions,faces]:
+        for col in zip(*rows):
+            diff = [v-u for u,v in zip((0,)+col,col)]
+            blocks.extend(struct.pack('<%dh'%len(col),*diff))
+    print('BAKED',name,len(positions))
+output=target.with_name('za-neural-meshes.gz')
+output.write_bytes(gzip.compress(blocks,compresslevel=9,mtime=0))
+print('Exported',output.stat().st_size,'bytes')

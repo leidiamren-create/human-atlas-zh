@@ -99,22 +99,23 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
   // Region IDs are shared with nerve_names.txt. Keep label anchors on real vertices.
   let labelTimer,view=1, annotations=true,selected=null,focus=false;
   const focusWidth={value:0};
-  const regionNames=['全身','上肢','下肢','足底','躯背','头颈'];
+  const regionNames=['全身','上肢','下肢','足底','躯背','头颈','脊髓'];
   const nerveTitle=p=>p.zh||title(p.name)||p.name;
   const nerveKey=p=>nerveTitle(p).replace(/^[左右]/,'').replace(/（.*$/,'');
   const brain=p=>!p.nerveSource&&!/nerve|ganglion/i.test(p.name);
   const labelSets=[
-    '枕大神经 面神经 锁骨上神经 臂丛根 肩胛背神经 肩胛上神经 腋神经 肋间神经 胸背神经 桡神经 脊髓 腰丛 正中神经 臀上神经 尺神经 臀下神经 坐骨神经 股后皮神经 腓总神经 胫神经 腓肠神经 腓浅神经',
+    '面神经 副神经 臂丛根 肩胛背神经 肩胛上神经 腋神经 脊神经后根 肋间神经 胸背神经 桡神经 脊髓白质 马尾 正中神经 臀上神经 尺神经 坐骨神经 股后皮神经 腓总神经 胫神经 腓肠神经 腓浅神经',
     '臂丛根 肩胛上神经 腋神经 肩胛背神经 胸背神经 肌皮神经 桡神经 尺神经 正中神经 前臂后皮神经 前臂骨间后神经 尺神经手背支 桡神经指背支 尺神经深支',
-    '腰丛 骶丛 臀上神经 臀下神经 坐骨神经 股神经 股后皮神经 隐神经 腓总神经 胫神经 腓肠外侧皮神经 腓肠神经 腓深神经 腓浅神经',
-    '足底内侧神经 足底外侧神经 足背内侧皮神经 足背中间皮神经 胫神经内侧跟支 腓肠神经外侧跟支',
-    '枕大神经 颈丛 肩胛背神经 肩胛上神经 脊神经节 交感干 胸背神经 肋间神经 脊髓 肋下神经 腰丛 马尾 臀上皮神经 骶丛 臀中皮神经 终丝',
-    '枕大神经 枕小神经 面神经 三叉神经 耳大神经 副神经 舌下神经 颈丛 颈横神经 锁骨上神经'
+    '臀上神经 股外侧皮神经 坐骨神经 股神经 股后皮神经 隐神经 腓总神经 胫神经 腓肠内侧皮神经 腓肠神经 腓深神经 腓浅神经',
+    '足底内侧神经 足底外侧神经 足背内侧皮神经 足背中间皮神经 腓浅神经趾背支 腓深神经趾背支',
+    '臂丛根 肩胛背神经 肩胛上神经 脊神经节 交感干 胸背神经 肋间神经 脊髓白质 脊神经后根 马尾 臀上神经',
+    '面神经 三叉神经 前庭蜗神经 蜗神经 舌咽神经 舌下神经 颏神经 副神经 迷走神经',
+    '脊髓·楔束 脊髓·薄束 脊髓后角 脊髓前角 脊髓白质 脊髓小脑后束 脊髓丘脑侧束 脊髓·皮质脊髓侧束'
   ];
   function neuralRole(p,context){
     const [lo,hi]=p.bounds;
     if(p.system==='skeletal'&&context){
-      if(!region||region===1&&/clavicle|humerus|scapula|ulna$|radius$|hand|finger|thumb|metacarpal|carpal/i.test(p.name)||
+      if(!region||region===6&&/vertebra/.test(p.name.toLowerCase())&&lo[1]>1.01||region===1&&/clavicle|humerus|scapula|ulna$|radius$|hand|finger|thumb|metacarpal|carpal/i.test(p.name)||
          region===2&&hi[1]<1.05&&Math.max(Math.abs(lo[0]),Math.abs(hi[0]))<.21||
          region===3&&hi[1]<.145||
          region===4&&lo[1]>.76&&hi[1]<1.56&&Math.max(Math.abs(lo[0]),Math.abs(hi[0]))<.185||
@@ -124,18 +125,19 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     if(p.system!=='nervous')return;
     const k=nerveKey(p),r=p.nerveRegion??5;
     if(region===1&&r!==1)return;
-    if(region===2&&r!==2&&!/腰丛|骶丛|臀.*皮神经/.test(k))return;
+    if(region===2&&r!==2)return;
     if(region===3&&(hi[1]>.145||r!==2))return;
-    if(region===4&&r!==4&&!/肩胛|胸背|胸长|枕|颈丛|臀|锁骨上|臂丛|肋间/.test(k))return;
-    if(region===5&&(r!==5&&!/C[4-8] 脊神经后支/.test(k)||lo[1]<1.31))return;
+    if(region===4&&r!==4&&r!==6&&!/肩胛|胸背|胸长|臀上|臂丛|肋间/.test(k))return;
+    if(region===5&&(r!==5||lo[1]<1.31))return;
+    if(region===6&&r!==6)return;
     if(brain(p))return 'brain';
-    if(k==='脊髓')return 'cord';
+    if(r===6)return 'cord';
     return 'nerve';
   }
   function neuralPanel(){
     const list=items.filter(m=>m.key!=='ghost'&&m.key!=='brain').sort((a,b)=>nerveKey(a.part).localeCompare(nerveKey(b.part),'zh-CN'));
     const labels=region===3?['足背','足底','侧面']:['正面','背面','侧面'];
-    const top='<div class="row">'+[0,5,4,1,2,3].map(i=>button(regionNames[i],'region'+i,i===region)).join('')+
+    const top='<div class="row">'+[0,5,4,6,1,2,3].map(i=>button(regionNames[i],'region'+i,i===region)).join('')+
       '</div><div class="row">'+group(labels,'orient',view)+button('标注','annotate',annotations)+button('骨骼','context',context)+'</div>';
     const bottom='<div class="row"><select id="nerve-list" aria-label="查找当前区域神经"><option value="">查找神经 · '+list.length+' 项</option>'+
       list.map(m=>'<option value="'+m.part.id+'">'+nerveTitle(m.part)+'</option>').join('')+
@@ -147,13 +149,15 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     selected=hit||null;focus=false;
     for(const obj of items){
       const active=obj===selected;
+      obj.visible=true;
       obj.material=material(active?'highlight':obj.key);
       obj.renderOrder=active?8:0;
     }
     const tip=ui.querySelector('#study-tip'),list=ui.querySelector('#nerve-list');
     if(!list)return;
     list.value=hit?.part.id||'';
-    tip.textContent=hit?nerveTitle(hit.part):'绿色 · 周围神经　米色 · 脑与脊髓';
+    tip.textContent=hit?nerveTitle(hit.part)+(hit.part.nerveSource?' · Z-Anatomy':' · BodyParts3D'):
+      region===6?'脊髓 · 选择传导束或灰质结构查看':'金色 · 周围神经　米色 · 脑与脊髓';
     ui.querySelector('[data-do=focus]').disabled=!hit;
     ui.querySelector('[data-do=focus]').textContent='聚焦';
     ui.querySelector('[data-do=unpick]').disabled=!hit;
@@ -164,7 +168,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     const container=ui.querySelector('#atlas-labels');
     if(!container||!annotations||focus)return;
     let names=labelSets[region].split(' ');
-    if(region===4)names=names.concat(['C6 脊神经后支','T5 脊神经后支','T10 脊神经后支','L3 脊神经后支','S2 脊神经后支']);
+
     const box=ui.querySelector('#study-head').getBoundingClientRect(),card=ui.querySelector('#study-card').getBoundingClientRect();
     const w=canvas.clientWidth,h=canvas.clientHeight,wide=card.left>w*.45;
     const y0=wide?10:box.bottom+9,y1=wide?h-10:card.top-9,end=wide?card.left-5:w;
@@ -198,8 +202,8 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
         const {x,y,name,id}=rows[n===1?0:Math.round(i*(rows.length-1)/(n-1))];
         const top=Math.min(y1-10-30*(n-i-1),Math.max(last+30,y,y0+10));
         last=top;
-        const short=name.replace(' 脊神经后支',' 后支').replace('胫神经内侧跟支','内侧跟支').replace('腓肠神经外侧跟支','外侧跟支');
-        const width=short.length*11+12;
+        const short=name.replace('脊髓·','');
+        const width=Math.max(42,short.length*11+12);
         const left=side?end-width-3:3;
         const edge=side?left:left+width;
         if((side?edge-x:x-edge)<4)continue;
@@ -226,7 +230,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     ui.classList.toggle('neural',mode===0);
     ui.innerHTML=(mode===0?'<div id="atlas-labels"></div>':'')+'<section id="study-head"><header>'+button('‹ 返回','back')+'<strong>'+['神经走行','足底肌群','关节动作'][mode]+'</strong>'+button('回正','fit')+'</header>'+top+'</section>'+
       '<section id="study-card"><div id="study-tip" aria-live="polite">'+(mode===2?'左侧 · '+jointName+'关节'+move:mode===1?'从足底向上看':'金色 · 神经系统')+'　/　点按查看结构</div>'+bottom+
-      '<small>'+(mode===2?'自动回位仅供重播 · 角度为相对参考姿势的变化量':mode===0?'点按神经或标注查看 · 粗细已增强，示意分支非实测':nerve?'神经叠加显示 · 粗细已增强':'拖动旋转 · 双指缩放 · 仅显示模型收录的足底肌')+'</small></section>';
+      '<small>'+(mode===2?'自动回位仅供重播 · 角度为相对参考姿势的变化量':mode===0?'点按神经或标注查看 · 走行按模型显示，粗细已增强':nerve?'神经叠加显示 · 粗细已增强':'拖动旋转 · 双指缩放 · 仅显示模型收录的足底肌')+'</small></section>';
     if(mode===0)selectNerve(null);
     dirty=true;
   }
@@ -242,7 +246,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     if(!materials.has(key)){
       const ghost=key==='ghost';
       const marked=key==='highlight';
-      const data=new Material({color:ghost?0x94a4a8:key==='overlay'?0xf9b40d:marked?0xe76332:key==='nerve'?0x167340:
+      const data=new Material({color:ghost?0x94a4a8:key==='overlay'?0xf9b40d:marked?0x008987:key==='nerve'?0xc47b06:
         key==='brain'?0xc8ab8c:key==='cord'?0xd8c4a0:rgb[key],roughness:.74,side:2,
         transparent:ghost||marked,opacity:ghost?.18:1,depthTest:key!=='overlay'&&!marked,depthWrite:!ghost&&!marked});
       if(key==='nerve'||marked){
@@ -360,7 +364,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     controls.target.set(0,0,0);
     axes.forEach((axis,k)=>controls.target.addScaledVector(axis,(limits[k][0]+limits[k][1])/2));
     const [dx,dy,dz]=limits.map(([a,b])=>b-a);
-    const distance=(mode===0&&focus?1.7:1.07)*h*Math.max(dx/Math.max(100,width),dy/Math.max(100,height))/(2*Math.tan(camera.fov*Math.PI/360))+dz*.32;
+    const distance=(mode===0&&focus?(region===6?.22:1.32):1.07)*h*Math.max(dx/Math.max(100,width),dy/Math.max(100,height))/(2*Math.tan(camera.fov*Math.PI/360))+dz*.32;
     camera.position.copy(controls.target).addScaledVector(dir,distance);
     camera.setViewOffset(w,h,(w-width)/2,wide?0:h/2-(head.bottom+card.top)/2,w,h);
     controls.update();fit=false;dirty=true;
@@ -398,7 +402,9 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     else if(cmd==='play'){playing=!playing;if(playing)cycle=phase*.68;panel();return}
     else if(cmd==='speed'){speed=speed===1?.5:speed===.5?.25:1;panel();return}
     else if(cmd==='focus'){
-      focus=!focus;fit=true;e.target.textContent=focus?'全景':'聚焦';return;
+      focus=!focus;fit=true;e.target.textContent=focus?'全景':'聚焦';
+      if(region===6)for(const obj of items)obj.visible=!focus||obj===selected;
+      return;
     }else if(cmd==='unpick'){selectNerve(null);return}
     else if(cmd.startsWith('orient')){
       view=i;fit=true;ui.querySelectorAll('[data-do^=orient]').forEach(b=>b.classList.toggle('chosen',b.dataset.do===cmd));return;
@@ -451,7 +457,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
         ui.querySelector('output').textContent=playing&&cycle>.76?'回位':Math.round(Math.abs(deg))+'°';
       }
       if(mode===0){
-        focusWidth.value=Math.min(.0026,camera.position.distanceTo(controls.target)*.46/canvas.clientHeight);
+        focusWidth.value=Math.min(.0026,camera.position.distanceTo(controls.target)*.55/canvas.clientHeight);
         const labels=ui.querySelector('#atlas-labels');
         labels.replaceChildren();
         clearTimeout(labelTimer);
@@ -464,13 +470,13 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
       if(mode<0)return false;
       const box=canvas.getBoundingClientRect();
       ray.setFromCamera({x:2*(e.clientX-box.left)/box.width-1,y:1-2*(e.clientY-box.top)/box.height},camera);
-      const hits=ray.intersectObjects(items.filter(m=>m.key!=='ghost'),false);
+      const hits=ray.intersectObjects(items.filter(m=>m.visible&&m.key!=='ghost'),false);
       if(mode===0){
         let picked=hits.find(h=>h.object.key==='nerve'||h.object.key==='cord');
         if(!picked){
           for(const [x,y] of [[3,0],[-3,0],[0,3],[0,-3],[5,4],[-5,-4],[5,-4],[-5,4]]){
             ray.setFromCamera({x:2*(e.clientX+x-box.left)/box.width-1,y:1-2*(e.clientY+y-box.top)/box.height},camera);
-            picked=ray.intersectObjects(items.filter(m=>m.key==='nerve'),false)[0];
+            picked=ray.intersectObjects(items.filter(m=>m.visible&&m.key==='nerve'),false)[0];
             if(picked)break;
           }
         }

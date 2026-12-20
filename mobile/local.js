@@ -2,7 +2,7 @@
 // Only one chunk is retained at a time. No file-origin fetch or server required.
 function atlasData(path,{signal}){
   const name=path.split('/').pop();
-  if(!/^(atlas\.json|(?:body-\d+|muscles|paths)\.bin)$/.test(name))
+  if(!/^(atlas\.json|(?:body-\d+|muscles|paths|spine)\.bin)$/.test(name))
     return Promise.reject(Error('未知模型文件'));
   return new Promise((resolve,reject)=>{
     const script=document.createElement('script');

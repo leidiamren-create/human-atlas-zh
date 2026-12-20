@@ -1,8 +1,8 @@
-"""Register Z-Anatomy nerve curves, source ganglia and authored reference paths."""
+"""Register Z-Anatomy nerve curves, the source ganglia and spinal cord meshes."""
 from math import cos, sin, pi, sqrt, dist, ceil
 from pathlib import Path
 import gzip, json, re, struct
-from nerve_paths import courses
+from nerve_paths import read_meshes
 
 ROOT = Path(__file__).resolve().parent
 
@@ -32,13 +32,6 @@ def norm(v):
 
 def cross(a,b):
     return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
-
-
-def smooth(points):
-    # Catmull-Rom to cubic Bezier in source coordinates.
-    for i,b in enumerate(points):
-        a,c=points[max(0,i-1)],points[min(i+1,len(points)-1)]
-        yield [b, *[tuple(q+s*(r-p)/6 for p,q,r in zip(a,b,c)) for s in (-1,1)]]
 
 
 def tube(lines):
@@ -84,12 +77,12 @@ def curves(lines,mirror=False):
         if len(raw)<2:continue
         points=[]
         for row in raw:
-            radius=min(5,.5+row[9]*.005)
+            radius=max(.1,row[9]*.005)
             points.append([((-1 if mirror else 1)*row[k]/10,row[k+2]/10,row[k+1]/10,radius) for k in (0,3,6)])
         yield points
 
 
-def ganglia(data):
+def surface(data):
     points,faces=data
     vertices=[register(x/10,z/10,y/10) for x,y,z in points]
     normals=[[0,0,0] for v in points]
@@ -117,11 +110,7 @@ def append_nerves(atlas,folder):
         name=raw[:-2] if side else raw
         en=({'l':'Left ','r':'Right '}.get(side,'')+name.lower()).capitalize() if side else name
         label={'l':'左','r':'右'}.get(side,'')+zh
-        schematic=kind!='source'
-        uid=('ZH-' if schematic else 'ZA-N-')+re.sub('[^a-z0-9]+','-',en.lower()).strip('-')
-        if schematic:
-            en+=' (schematic)'
-            label+='（示意）'
+        uid='ZA-N-'+re.sub('[^a-z0-9]+','-',en.lower()).strip('-')
         assert idx and len(normal)==len(pos),raw
         bounds=[[fn(pos[k::3]) for k in range(3)] for fn in (min,max)]
         atlas['parts'].append(dict(id=uid,name=en,zh=label,conceptId=uid,system='nervous',
@@ -143,14 +132,14 @@ def append_nerves(atlas,folder):
         runs=list(curves(lines))
         if raw=='Cauda equina':
             runs.extend(curves(lines,True))
-        add(raw,*names[key],tube(runs),'source')
-        if raw=='Cochlear nerve.l':
-            add('Cochlear nerve.r',*names[key],tube(curves(lines,True)),'mirror')
+        add(raw,*names[key],tube(runs),'curve')
     for raw,data in mesh.items():
-        add(raw,*names[raw[:-2]],ganglia(data),'source')
-    for name,zh,region,radius,lines in courses():
-        for side,suffix in ([(1,'')] if name in ('Spinal cord','Filum terminale') else [(1,'.l'),(-1,'.r')]):
-            runs=[list(smooth([(side*x,y,z,radius) for x,y,z in line])) for line in lines]
-            add(name+suffix,zh,region,tube(runs),'diagram')
+        add(raw,*names[raw[:-2]],surface(data),'mesh')
     (folder/'paths.bin').write_bytes(buf)
     atlas['chunks'].append(dict(url='/models/paths.bin',bytes=len(buf)))
+    buf.clear()
+    for raw,data in read_meshes(ROOT/'assets/za-neural-meshes.gz'):
+        key=raw[:-2] if raw.endswith(('.l','.r')) else raw
+        add(raw,*names[key],surface(data),'mesh')
+    (folder/'spine.bin').write_bytes(buf)
+    atlas['chunks'].append(dict(url='/models/spine.bin',bytes=len(buf)))

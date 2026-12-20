@@ -124,3 +124,33 @@ Vestibulocochlear nerve (VIII)|前庭蜗神经（Ⅷ）|5
 Cauda equina|马尾|4
 Spinal ganglion|脊神经节|4
 Ganglia of sympathetic trunk|交感干神经节|4
+Anterior corticospinal tract|脊髓·皮质脊髓前束|6
+Anterior fasciculus proprius|脊髓·前固有束|6
+Anterior horn of spinal cord|脊髓前角|6
+Anterior spinocerebellar tract|脊髓小脑前束|6
+Anterior spinothalamic tract|脊髓丘脑前束|6
+Central canal|脊髓中央管（脊髓段）|6
+Cuneate fasciculus|脊髓·楔束|6
+Gracile fasciculus|脊髓·薄束|6
+Intermediolateral nucleus|脊髓·中间外侧核|6
+Intermediomedial nucleus|脊髓·中间内侧核|6
+Lateral corticospinal tract|脊髓·皮质脊髓侧束|6
+Lateral fasciculus proprius|脊髓·外侧固有束|6
+Lateral intermediate substance|脊髓·外侧中间质|6
+Lateral reticulospinal tract|脊髓·网状脊髓侧束|6
+Lateral spinothalamic tract|脊髓丘脑侧束|6
+Lateral vestibulospinal tract|脊髓·前庭脊髓外侧束|6
+Medial reticulospinal tract|脊髓·网状脊髓内侧束|6
+Medial vestibulospinal tract|脊髓·前庭脊髓内侧束|6
+Motor root of trigeminal nerve|三叉神经运动根|5
+Nucleus proprius|脊髓·后角固有核|6
+Posterior fasciculus proprius|脊髓·后固有束|6
+Posterior horn of spinal cord|脊髓后角|6
+Posterior spinocerebellar tract|脊髓小脑后束|6
+Posterolateral tract|脊髓·后外侧束|6
+Rubrospinal tract|脊髓·红核脊髓束|6
+Sensory root of trigeminal nerve|三叉神经感觉根|5
+Spinal reticular process|脊髓·网状突|6
+Spinotectal tract|脊髓顶盖束|6
+Tectospinal tract|脊髓·顶盖脊髓束|6
+White matter of spinal cord|脊髓白质|6

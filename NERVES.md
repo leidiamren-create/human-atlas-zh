@@ -1,20 +1,19 @@
-# 0.6 神经走行与来源
+# 0.6.1 神经系统模型说明
 
-神经专题默认背面，可换正面和侧面。点击引线标注或下拉框中的具体结构，再点「聚焦」。标签随观察方向和屏幕空间抽选，不代表当前区域只有这些结构。骨骼只作淡色参照。绿色为周围神经等结构，米色为脑和脊髓等中枢结构，橙色为当前选择。
+神经专题默认从背面观察，提供正面、背面、侧面、中文引线、骨骼参照和聚焦功能。七个区域包括全身、头颈、躯背、脊髓、上肢、下肢和足底。引线只显示适合当前画面的一部分名称。点击下拉框可以查看当前区域收录的神经，点选后会显示模型来源。在「脊髓」分区点「聚焦」可以单独观察选中的内部结构。
 
-## 范围与限制
+## 使用哪些数据
 
-- 沿用 BodyParts3D 的 139 个神经系统网格。引入 244 个来自 Z-Anatomy 的神经曲线组和神经节网格，另有 120 个自绘示意网格及 1 个源曲线镜像示意。合计 504 个神经系统网格。数字包含左右侧、分支集合、神经根和脑区，不能作为神经条数。
-- 从 246 个曲线对象中排除双侧视神经、滑车神经和眼神经的重复数据。保留原文件左右迷走神经的差异。跳过没有长度的单点样条。马尾双侧重建；右侧蜗神经镜像自左侧。足底内侧神经趾底总支的一处右侧缺少后缀，按坐标和所属集合补足。增加左右脊神经节与交感干神经节。
-- 另绘枕下神经、枕大神经、第三枕神经、枕小神经、颈丛、膈神经、肋间皮支、臀下神经等。后支和后根分开标注。C4–C8、T1–T12、L1–L5、S1–S5 后支按节段分列，枕部展示代表分支。这些教学路径均标「示意」。没有穷尽所有末梢、个体变异和自主神经网络。
-- 原图谱与补充曲线来自不同模型，按骨性标志近似配准。曲线经离散取样和管面重建，粗细按视距增强。示意神经可与实际位置和分支数不同。不可用于临床定位或判断病变。
+共 416 个神经系统网格，包含脑区、左右侧、分支组、神经节和传导束。网格数不能作为人体神经总数。这个版本只使用两个解剖模型的原有走行，未加入图示描线、手绘补支或人工补出的对侧结构。
 
-## 署名和修改
+- 沿用 BodyParts3D 4.0 的 139 个网格。保留已有的双侧视神经、滑车神经和眼神经，避免与 Z-Anatomy 重叠。
+- Z-Anatomy 中筛出 246 个神经曲线对象，去掉上述 6 个后导入 240 个。其中马尾按源文件的镜像修改器还原，迷走神经保留两侧不同的走行。右足一个未带后缀的趾底总支经位置及所属集合核对后补上侧别。跳过无长度的孤立控制点。
+- 另导入 37 个 Z-Anatomy 网格，包含两侧脊神经节和交感干神经节、右蜗神经、两侧三叉神经运动根与感觉根，以及 28 个脊髓结构。左蜗神经为曲线，右蜗神经为源文件中的独立网格。脊髓按原有镜像、阵列和曲线变形修改器求值，包含前角、后角、中央管、白质和传导束等。
 
-[Z-Anatomy — The libre 3D atlas of anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy/tree/4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97)，基于 BodyParts3D © The Database Center for Life Science。新增神经曲线、神经节、配准数据及神经走行示意整体按照 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。原 BodyParts3D 署名及许可保留。参考图片仅用于确认观察需求，未打包进软件。
+## 局限与许可
 
-导出使用与 MUSCLES.md 相同的 Z-Anatomy.zip 和 Blender 4.5，命令见 tools/export_nerves.py。原始贝塞尔控制点和神经节顶点量化至 0.1 mm，保存在 assets/za-nerve-curves.gz。nerves.py 调整坐标、重建网格，nerve_paths.py 为另绘路径。nerve_names.txt 使用原名称、中文名和区域编号。
+[Z-Anatomy — The libre 3D atlas of anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy/tree/4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97)，基于 BodyParts3D © The Database Center for Life Science。新增曲线、网格及转换结果依据 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。原有 BodyParts3D 网格保留 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名和许可。
 
-## 解剖对照
+导出使用与 MUSCLES.md 相同的 Z-Anatomy.zip 和 Blender 4.5。命令见 tools/export_nerves.py。控制点、骨性定位和顶点量化到 0.1 mm，保存在 assets/za-nerve-curves.gz 与 assets/za-neural-meshes.gz。nerve_paths.py 解码网格，nerves.py 读取原始贝塞尔曲线并生成管面、转换坐标、配准两套模型。nerve_names.txt 为原名称、中文名和区域索引。
 
-[脊神经](https://www.ncbi.nlm.nih.gov/books/NBK542218/)、[背部与后支](https://www.ncbi.nlm.nih.gov/sites/books/NBK537074/)、[头皮神经](https://teachmeanatomy.info/head/areas/scalp/)、[颈丛](https://teachmeanatomy.info/neck/nerves/cervical-plexus/)、[肩胛背神经](https://teachmeanatomy.info/encyclopaedia/d/dorsal-scapular-nerve/)、[胸背神经](https://teachmeanatomy.info/encyclopaedia/t/thoracodorsal-nerve/)、[骶丛](https://teachmeanatomy.info/lower-limb/nerves/sacral-plexus/)、[臀皮神经](https://pubmed.ncbi.nlm.nih.gov/20809730/)、[股后皮神经](https://teachmeanatomy.info/encyclopaedia/p/posterior-cutaneous-nerve-of-the-thigh/)、[腓肠神经](https://teachmeanatomy.info/encyclopaedia/s/sural-nerve/)。
+源文件对部分颈、胸、腰、骶神经后支仅设有结构分类，未提供可独立显示的走行。脊神经后根与后支是不同部位。模型没有覆盖全部神经末梢和个体变异。屏幕显示会增强细线，配准和粗细不可用于临床定位。

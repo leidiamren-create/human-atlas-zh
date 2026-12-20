@@ -16,10 +16,14 @@ module.exports=async(p,snap)=>{
   await click('unpick');
   await click('region4');
   await snap('neural-trunk');
-  await choose('ZH-left-t5-dorsal-ramus');
+  assert.equal(await list.locator('option[value^="ZH-"]').count(),0);
+  await choose('ZA-N-left-posterior-root-of-spinal-nerve');
+  await click('region6');
+  assert.equal(await list.locator('option').count(),29);
+  await choose('ZA-N-posterior-horn-of-spinal-cord');
   await click('focus');await snap('neural-focus');
   await click('unpick');
-  await click('orient0');await snap('neural-front');
+  await click('region4');await click('orient0');await snap('neural-front');
   await click('region1');await choose('ZA-N-left-radial-nerve');
   await click('orient1');await snap('neural-arm');
   await click('region2');await choose('ZA-N-left-sciatic-nerve');
