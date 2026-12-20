@@ -41,7 +41,8 @@
 .top-actions #atlas-access{width:auto;min-width:52px;padding:0 10px;min-height:42px;gap:6px;background:#f5fffb;color:#17635c;font-weight:600;font-size:13px;display:flex;justify-content:center;align-items:center;white-space:nowrap;border-radius:10px;border:1px solid #cfe1df}
 #atlas-access::before{content:"↓";font-size:15px}
 html[data-saved] #atlas-access::before{content:"✓"}
-html[data-update] #atlas-access::before{content:"●";color:#da602a;font-size:11px}
+html[data-update] .top-actions #atlas-access{font-size:0;gap:0}
+html[data-update] .top-actions #atlas-access::before{content:"有更新";display:inline;color:#ad451e;font-size:13px}
 @media(max-width:350px){.top-actions #atlas-access{padding:0 6px}.top-actions #atlas-access::before{display:none}}
 @media(display-mode:standalone) and (orientation:landscape){#study-tools{left:max(12px,env(safe-area-inset-left))}#study section{right:max(6px,env(safe-area-inset-right))}}
 </style>
@@ -55,7 +56,7 @@ html[data-update] #atlas-access::before{content:"●";color:#da602a;font-size:11
     <p>神经走行　足底分层　关节动作　全身运动</p>
     <div class="transfer"><b id="phase" role="status">正在准备图谱</b><output id="percent"></output></div>
     <progress id="bar" max="100"></progress>
-    <p id="notice">首次下载约 36 MB，建议使用无线网络。</p>
+    <p id="notice">首次下载约 38 MB，建议使用无线网络。</p>
     <button id="retry" hidden>继续下载</button>
     <button id="online" hidden>仅在线打开</button>
     <noscript>请在浏览器启用 JavaScript 后重新打开。</noscript>
@@ -70,7 +71,7 @@ html[data-update] #atlas-access::before{content:"●";color:#da602a;font-size:11
   <button id="install" hidden>安装人体图谱</button>
   <button id="share">分享图谱</button>
   <p id="share-info" role="status"></p>
-  <small>离线文件约 36 MB。清除网站数据或设备存储空间不足时，可能需要重新下载。外部资料需联网查看。</small>
+  <small>离线文件约 38 MB。清除网站数据或设备存储空间不足时，可能需要重新下载。外部资料需联网查看。</small>
 </dialog>
 <script>(()=>{
   'use strict';
@@ -136,12 +137,12 @@ html[data-update] #atlas-access::before{content:"●";color:#da602a;font-size:11
     started=true;
     el('phase').textContent='正在打开图谱';
     const link=document.createElement('link');
-    link.rel='stylesheet';link.href='atlas-afbb88a092d0.css';
+    link.rel='stylesheet';link.href='atlas-7d69445a15a8.css';
     const style=new Promise((ok,fail)=>{link.onload=ok;link.onerror=fail});
     document.head.appendChild(link);
     try{
       await Promise.all([style,typeof DecompressionStream!=='function'?load('fflate-c3b34f2e9f5e.js'):null]);
-      await load('app-41268bc75cad/atlas.js',true);
+      await load('app-be54182c8867/atlas.js',true);
       el('launch').remove();
     }catch{
       showFailure('图谱资源无法打开，请检查网络后重新载入。');
@@ -200,6 +201,15 @@ html[data-update] #atlas-access::before{content:"●";color:#da602a;font-size:11
     });
     if(sw.controller){sw.controller.postMessage('status');launch()}
     reg=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
+    // A desktop shortcut may resume an existing tab rather than navigating.
+    let checked=Date.now();
+    function checkUpdate(){
+      if(document.hidden||!navigator.onLine||Date.now()-checked<60000||reg.installing||reg.waiting)return;
+      checked=Date.now();
+      reg.update().catch(()=>{});
+    }
+    document.addEventListener('visibilitychange',checkUpdate);
+    window.addEventListener('online',checkUpdate);
     if(reg.waiting)updateReady();
     reg.addEventListener('updatefound',()=>monitor(reg.installing));
     monitor(reg.installing);
