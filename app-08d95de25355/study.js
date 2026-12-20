@@ -91,6 +91,35 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
   const current=()=>actions[action],joint=()=>joints[current()[0]];
   const show=()=>{dirty=true};
   controls.addEventListener('change',show);
+  // The anchor is on the paused surface and follows camera rotation.
+  let marker;
+  function mark(point,name){
+    marker?.node.remove();marker=null;
+    if(!point)return;
+    const node=document.createElement('div');
+    node.className='study-pin';node.innerHTML='<i></i><span></span>';
+    node.lastChild.textContent=name;
+    ui.append(node);
+    marker={node,point:point.clone()};
+    projectMark();
+  }
+  function projectMark(){
+    if(!marker)return;
+    const {node,point}=marker;
+    const p=point.clone().project(camera),w=canvas.clientWidth,h=canvas.clientHeight;
+    const x=(1+p.x)*w/2,y=(1-p.y)*h/2;
+    const card=ui.querySelector('#study-card').getBoundingClientRect();
+    const head=ui.querySelector('#study-head').getBoundingClientRect();
+    const wide=card.left>w*.45,end=wide?card.left-8:w,top=wide?0:head.bottom,bottom=wide?h:card.top;
+    node.hidden=x<0||x>end||y<top||y>bottom||p.z>1||p.z< -1;
+    if(node.hidden)return;
+    const width=node.lastChild.offsetWidth;
+    const right=x<end/2,dx=right?Math.min(45,end-x-width-6):Math.max(-45,6+width-x);
+    const dy=y-top>54?-34:34;
+    node.style.transform='translate('+x+'px,'+y+'px)';
+    node.firstChild.style.cssText='width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(dy,dx)+'rad)';
+    node.lastChild.style.transform='translate('+(right?dx:dx-width)+'px,calc(-50% + '+dy+'px))';
+  }
   function home(){
     ui.classList.remove('neural');
     ui.innerHTML='<nav id="study-tools" aria-label="专题浏览">'+names.map((name,i)=>button('<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[(i+1)%4]+'</svg>'+name,'mode'+i)).join('')+'</nav>';
@@ -289,6 +318,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
   }
 
   function clear(){
+    mark();
     removePiece();
     for(const obj of items){
       stage.remove(obj);
@@ -459,13 +489,13 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
       if(i===0){saved.min=controls.minDistance;controls.minDistance=.015}
       controls.autoRotate=false;document.body.classList.add('studying');mode=i;context=true;
       if(mode===3){
-        workout=createWorkout({ui,atlas,meshes,Mesh,Material,Vector,Attr,Geometry,Cylinder,stage,renderer,camera,controls,title,close,button});
+        workout=createWorkout({ui,atlas,meshes,Mesh,Material,Vector,Attr,Geometry,Cylinder,stage,renderer,camera,controls,title,close,button,mark,projectMark});
         return;
       }
       if(mode===2)resetMotion();
     }else if(cmd==='back')return close();
     else if(cmd==='fit'){fit=true;return}
-    else if(cmd==='play'){playing=!playing;if(playing)cycle=phase*.68;panel();return}
+    else if(cmd==='play'){mark();for(const m of items)m.material=material(m.key);playing=!playing;if(playing)cycle=phase*.68;panel();return}
     else if(cmd==='speed'){speed=speed===1?.5:speed===.5?.25:1;panel();return}
     else if(cmd==='flip'){leftSide=!leftSide}
     else if(['entire','prev','next'].includes(cmd)){
@@ -496,6 +526,8 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
   ui.oninput=e=>{
     if(mode===0)return;
     if(workout)return workout.input(e.target.value);
+    mark();for(const m of items)m.material=material(m.key);
+    ui.querySelector("#study-tip").textContent="左侧 · "+current()[0]+"关节"+current()[1];
     playing=false;phase=Number(e.target.value)/1000;dirty=true;
     ui.querySelector('[data-do=play]').textContent='播放';
   };
@@ -537,7 +569,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
           if(mode===0)makeLabels();
         },80);
       }
-      renderer.render(stage,camera);dirty=false;return true;
+      renderer.render(stage,camera);projectMark();dirty=false;return true;
     },
     pick(e){
       if(workout)return workout.pick(e);
@@ -559,7 +591,10 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
         const segment=hit?.object.part.segmentEnds?.findIndex(end=>hit.faceIndex*3<end);
         selectNerve(hit?.object,segment);return true;
       }
-      const hit=(mode===1&&nerve&&hits.find(h=>h.object.key==='overlay')||hits[0])?.object;
+      const surface=mode===1&&nerve&&hits.find(h=>h.object.key==='overlay')||hits[0];
+      const hit=surface?.object;
+      mark(surface?.point,hit&&(hit.part.zh||title(hit.part.name)||hit.part.name));
+      if(!hit)ui.querySelector('#study-tip').textContent=mode===1?'从足底向上看':'左侧 · '+current()[0]+'关节'+current()[1];
       items.forEach(m=>m.material=material(m===hit?'selected':m.key));
       if(hit){
         if(playing){playing=false;ui.querySelector('[data-do=play]').textContent='播放'}

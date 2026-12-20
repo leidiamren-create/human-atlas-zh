@@ -184,6 +184,7 @@ function lighting(mat,uniforms){
        '#include <color_fragment>',
        'float role=partInfo.x;',
        'if(focusRole>0.5 && role> -0.5 && abs(focusRole-role)>.4)discard;',
+       'if(picking>1.5){float z=floor(gl_FragCoord.z*16777215.0);gl_FragColor=vec4(mod(z,256.),mod(floor(z/256.),256.),floor(z/65536.),255.)/255.;return;}',
        'if(picking>.5){gl_FragColor=vec4(mod(partInfo.y,256.),floor(partInfo.y/256.),0.,255.)/255.;return;}',
        'vec3 base=role<-.5 ? vec3(.72,.63,.48) : vec3(.395,.274,.255);',
        'if(role>.5 && role<1.5)base=mix(base,vec3(.96,.043,.022),loadLevel.r);',
@@ -193,7 +194,7 @@ function lighting(mat,uniforms){
       ].join('\n'));
   };
 }
-export function createWorkout({ui,atlas,meshes,Mesh,Material,Vector,Attr,Geometry,Cylinder,stage,renderer,camera,controls,title,close,button}){
+export function createWorkout({ui,atlas,meshes,Mesh,Material,Vector,Attr,Geometry,Cylinder,stage,renderer,camera,controls,title,close,button,mark,projectMark}){
   const surface=assemble(atlas,meshes,Geometry,Attr);
   const {pose,bones}=skeleton(Vector,camera.quaternion.constructor,camera.matrix.constructor);
   const uniforms={rig:{value:bones},loadLevel:{value:new Vector()},focusRole:{value:0},marked:{value:0},picking:{value:0}};
@@ -227,7 +228,7 @@ export function createWorkout({ui,atlas,meshes,Mesh,Material,Vector,Attr,Geometr
     for(let n=1;n<=3;n++)control('role'+n).setAttribute('aria-pressed',n===r?'true':'false');
     clearPick();draw();
   }
-  function clearPick(){uniforms.marked.value=0;step=-1}
+  function clearPick(){mark();uniforms.marked.value=0;step=-1}
   function play(v){playing=v;control('go').textContent=v?'暂停':'播放';draw()}
   function click(cmd){
     const n=Number(cmd.slice(-1));
@@ -291,7 +292,7 @@ export function createWorkout({ui,atlas,meshes,Mesh,Material,Vector,Attr,Geometr
     $('input').value=Math.round(time*1000);
     const effort=Math.sqrt(t);
     uniforms.loadLevel.value.set(.32+.68*effort,.38+.57*effort,id===1?.86:.68+.17*effort);
-    renderer.render(stage,camera);dirty=false;
+    renderer.render(stage,camera);projectMark();dirty=false;
   }
   // Pick the actual deformed surface, not its original standing-pose bounds.
   function pick(e){
@@ -305,6 +306,15 @@ export function createWorkout({ui,atlas,meshes,Mesh,Material,Vector,Attr,Geometr
     const code=pixel[0]+256*pixel[1];
     const item=surface.entries[code-1];
     if(!item||pixel[2]){clearPick();return true}
+    // Reconstruct the tapped world point from the same deformed pose, once per tap.
+    uniforms.picking.value=2;
+    try{
+      renderer.render(stage,camera);
+      gl.readPixels(x,canvas.height-y-1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+    }finally{uniforms.picking.value=0}
+    const z=(pixel[0]+256*pixel[1]+65536*pixel[2])/16777215;
+    mark(new Vector(2*(x+.5)/canvas.width-1,1-2*(y+.5)/canvas.height,2*z-1).unproject(camera),
+      item.p.zh||title(item.p.name)||item.p.name);
     uniforms.marked.value=code;play(false);
     $('.cue').textContent=(item.p.zh||title(item.p.name)||item.p.name)+' · '+(roleNames[item.role-1]|| (item.role<0?'支撑结构':'其他肌肉'));
     return true;

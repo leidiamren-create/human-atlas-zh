@@ -137,12 +137,12 @@ html[data-update] .top-actions #atlas-access::before{content:"有更新";display
     started=true;
     el('phase').textContent='正在打开图谱';
     const link=document.createElement('link');
-    link.rel='stylesheet';link.href='atlas-92d572479776.css';
+    link.rel='stylesheet';link.href='atlas-992e4bb7fd53.css';
     const style=new Promise((ok,fail)=>{link.onload=ok;link.onerror=fail});
     document.head.appendChild(link);
     try{
       await Promise.all([style,typeof DecompressionStream!=='function'?load('fflate-c3b34f2e9f5e.js'):null]);
-      await load('app-75e3b6a23f62/atlas.js',true);
+      await load('app-08d95de25355/atlas.js',true);
       el('launch').remove();
     }catch{
       showFailure('图谱资源无法打开，请检查网络后重新载入。');
