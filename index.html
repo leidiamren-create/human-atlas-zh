@@ -1,1 +1,218 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>人体解剖图谱</title><style>body{background:#f4f7f6;font:16px/1.7 system-ui;color:#173f42;text-align:center;padding:15vh 20px}img{border-radius:22px}a{color:#076761}</style><img src="icon.png" alt="" width="90"><h1>人体解剖图谱</h1><p>中文 3D 图谱 · 神经走行 · 足底分层 · 关节与运动</p><p>网页版正在部署，请稍后刷新。</p><a href="https://github.com/leidiamren-create/human-atlas-zh/releases/tag/v0.5-preview">下载安卓预览版</a></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f6f5">
+<meta name="description" content="可离线使用的中文 3D 人体解剖图谱。探索肌肉、神经与足底分层，观察关节动作和全身运动。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="人体图谱">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>人体解剖图谱 · 中文 3D</title>
+<style>body{margin:0;background:#f3f6f5}
+#launch,#pwa-menu{font:15px/1.6 system-ui,sans-serif;color:#183c40;box-sizing:border-box}
+#launch{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#f3f6f5;padding:24px;overflow:auto;text-align:center}
+#launch article{width:min(100%,340px)}
+#launch img{border-radius:23%;box-shadow:0 10px 28px #17494d20}
+#launch h1{font-size:27px;font-weight:700;margin:18px 0 4px;letter-spacing:.04em}
+#launch p,#pwa-menu p{color:#536c70;font-size:14px;margin:4px 0 10px}
+#launch .transfer{display:flex;justify-content:space-between;align-items:center;margin:38px 0 5px;font-size:14px}
+#launch output{font-variant-numeric:tabular-nums}
+#launch progress{width:100%;height:7px;display:block;accent-color:#13736c;border:none;border-radius:5px;overflow:hidden;background:#dce7e5}
+#launch progress::-webkit-progress-bar{background:#dce7e5}
+#launch progress::-webkit-progress-value{background:#13736c;border-radius:5px}
+#launch #notice{font-size:13px;text-align:left;margin:12px 0 18px}
+#launch button,#pwa-menu button{appearance:none;cursor:pointer;border:0;border-radius:12px;font:600 15px/1.4 system-ui,sans-serif;padding:12px 16px;background:#106860;color:white;min-height:44px}
+#launch #online,#pwa-menu #share,#pwa-menu #dismiss{color:#125f59;background:#edf4f2}
+#pwa-menu{margin:auto;background:white;border:0;border-radius:22px;padding:21px;width:min(406px,92vw);max-height:85vh;overflow:auto;overscroll-behavior:contain;box-shadow:0 15px 72px #102a3033}
+#pwa-menu::backdrop{background:#102d3466;backdrop-filter:blur(4px)}
+#pwa-menu header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+#pwa-menu h2{font-size:21px;margin:0;font-weight:700}
+#pwa-menu h3{font-size:16px;font-weight:700;margin:19px 0 4px}
+#pwa-menu .status{background:#eef7f3;padding:14px;border-radius:14px;color:#10675a}
+#pwa-menu .status p{margin-bottom:0}
+#pwa-menu button{width:100%;margin-top:8px}
+#pwa-menu #dismiss{width:42px;margin:0;font-size:22px;line-height:1;padding:8px}
+#pwa-menu small{display:block;line-height:1.55;color:#5c7275;font-size:12px}
+#pwa-menu #share-info{overflow-wrap:anywhere}
+#launch [hidden],#pwa-menu [hidden]{display:none!important}
+.top-actions #atlas-access{width:auto;min-width:52px;padding:0 10px;min-height:42px;gap:6px;background:#f5fffb;color:#17635c;font-weight:600;font-size:13px;display:flex;justify-content:center;align-items:center;white-space:nowrap;border-radius:10px;border:1px solid #cfe1df}
+#atlas-access::before{content:"↓";font-size:15px}
+html[data-saved] #atlas-access::before{content:"✓"}
+html[data-update] #atlas-access::before{content:"●";color:#da602a;font-size:11px}
+@media(max-width:350px){.top-actions #atlas-access{padding:0 6px}.top-actions #atlas-access::before{display:none}}
+@media(display-mode:standalone) and (orientation:landscape){#study-tools{left:max(12px,env(safe-area-inset-left))}#study section{right:max(6px,env(safe-area-inset-right))}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<section id="launch">
+  <article>
+    <img src="icon-192.png" width="76" height="76" alt="">
+    <h1>人体解剖图谱</h1>
+    <p>神经走行　足底分层　关节动作　全身运动</p>
+    <div class="transfer"><b id="phase" role="status">正在准备图谱</b><output id="percent"></output></div>
+    <progress id="bar" max="100"></progress>
+    <p id="notice">首次下载约 36 MB，建议使用无线网络。</p>
+    <button id="retry" hidden>继续下载</button>
+    <button id="online" hidden>仅在线打开</button>
+    <noscript>请在浏览器启用 JavaScript 后重新打开。</noscript>
+  </article>
+</section>
+<dialog id="pwa-menu" aria-labelledby="menu-title">
+  <header><h2 id="menu-title">离线与桌面</h2><button id="dismiss" aria-label="关闭">×</button></header>
+  <div class="status"><b id="offline-state" aria-live="polite">正在检查离线文件</b><p id="offline-info"></p></div>
+  <button id="upgrade" hidden>更新并重新打开</button>
+  <button id="repair" hidden>重新下载缺少的文件</button>
+  <h3>添加到桌面</h3><p id="guide"></p>
+  <button id="install" hidden>安装人体图谱</button>
+  <button id="share">分享图谱</button>
+  <p id="share-info" role="status"></p>
+  <small>离线文件约 36 MB。清除网站数据或设备存储空间不足时，可能需要重新下载。外部资料需联网查看。</small>
+</dialog>
+<script>(()=>{
+  'use strict';
+  const el=id=>document.getElementById(id);
+  const menu=el('pwa-menu'), sw=navigator.serviceWorker, site=new URL('./',location.href).href;
+  let reg,installEvent,started=false,updating=false,broken=false,first=true;
+  const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const inChat=/MicroMessenger|QQ\//i.test(navigator.userAgent);
+  function guide(){
+    const ua=navigator.userAgent;
+    el('guide').textContent=standalone()?'已从桌面打开。':inChat?
+      '请用右上角菜单在系统浏览器打开此链接，再添加到桌面。':
+      /iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?
+      '用 Safari 打开，点分享 → 添加到主屏幕 → 添加。首次从桌面启动时请保持联网，确认离线可用。':
+      /HarmonyOS|HuaweiBrowser/i.test(ua)?
+      '用华为浏览器打开，点菜单 → 添加至桌面。部分版本提供网站快捷方式，离线支持以本页状态为准。':
+      '打开浏览器菜单，选择「安装应用」或「添加到主屏幕」。如果看不到选项，请用系统浏览器或 Chrome 打开。';
+    el('install').hidden=!installEvent||!!standalone();
+  }
+  window.openAtlasMenu=()=>{guide();menu.showModal();sw?.controller?.postMessage('status')};
+  el('dismiss').onclick=()=>menu.close();
+  menu.onclick=e=>{if(e.target===menu&&e.clientX!==0){
+    const r=menu.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close();
+  }};
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;guide()});
+  addEventListener('appinstalled',()=>{installEvent=null;guide()});
+  el('install').onclick=async()=>{
+    if(!installEvent)return;
+    try{await installEvent.prompt();await installEvent.userChoice}
+    finally{installEvent=null;guide()}
+  };
+  el('share').onclick=async()=>{
+    try{
+      if(navigator.share)await navigator.share({title:document.title,url:site});
+      else{await navigator.clipboard.writeText(site);el('share-info').textContent='链接已复制'}
+    }catch(e){if(e.name!=='AbortError')el('share-info').textContent=site}
+  };
+  function status(saved,title,detail){
+    document.documentElement.toggleAttribute('data-saved',saved);
+    el('offline-state').textContent=title;
+    el('offline-info').textContent=detail;
+  }
+  function ready(){
+    el('repair').hidden=true;
+    status(true,'已保存 · 可离线使用','全身模型、中文搜索和所有运动演示已保存到此浏览器。');
+  }
+  function showFailure(message){
+    el('phase').textContent='下载未完成';
+    el('notice').textContent=message;
+    el('online').hidden=false;
+    el('retry').hidden=false;
+  }
+  function load(src,module=false){
+    return new Promise((resolve,reject)=>{
+      const s=document.createElement('script');
+      if(module)s.type='module';
+      s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s);
+    });
+  }
+  async function launch(){
+    if(started)return;
+    started=true;
+    el('phase').textContent='正在打开图谱';
+    const link=document.createElement('link');
+    link.rel='stylesheet';link.href='atlas-afbb88a092d0.css';
+    const style=new Promise((ok,fail)=>{link.onload=ok;link.onerror=fail});
+    document.head.appendChild(link);
+    try{
+      await Promise.all([style,typeof DecompressionStream!=='function'?load('fflate-c3b34f2e9f5e.js'):null]);
+      await load('app-41268bc75cad/atlas.js',true);
+      el('launch').remove();
+    }catch{
+      showFailure('图谱资源无法打开，请检查网络后重新载入。');
+      el('online').hidden=true;
+    }
+  }
+  function online(){
+    status(false,'当前仅在线使用','请用支持离线存储的系统浏览器打开，或联网后重新载入。');
+    launch();
+  }
+  el('online').onclick=online;
+  el('retry').onclick=()=>location.reload();
+  el('repair').onclick=()=>{sw.controller?.postMessage('repair');el('repair').hidden=true};
+  el('upgrade').onclick=()=>{
+    if(!reg?.waiting){location.reload();return}
+    updating=true;
+    reg.waiting.postMessage('activate');
+  };
+  function updateReady(){
+    el('upgrade').hidden=false;
+    document.documentElement.dataset.update='';
+  }
+  function monitor(worker){
+    if(!worker)return;
+    function changed(){
+      if(worker.state==='installed'&&!first)updateReady();
+      if(worker.state==='redundant'&&!started&&!broken)showFailure('暂时无法保存，请检查网络或剩余空间再试。');
+    }
+    worker.addEventListener('statechange',changed);
+    changed();
+  }
+  async function boot(){
+    if(!sw||!window.isSecureContext||!window.caches)return online();
+    first=!sw.controller;
+    sw.addEventListener('controllerchange',()=>{
+      if(updating||(!first&&started)){location.reload();return}
+      if(sw.controller){first=false;sw.controller.postMessage('status');launch()}
+    });
+    sw.addEventListener('message',({data})=>{
+      if(data?.app!=='atlas')return;
+      if(data.kind==='progress'){
+        const percent=Math.floor(100*data.done/data.total);
+        if(!started){
+          el('phase').textContent='保存离线图谱';
+          el('bar').value=percent;el('percent').textContent=percent+'%';
+          el('notice').textContent=(data.done/1e6).toFixed(1)+' / '+(data.total/1e6).toFixed(1)+' MB　请保持页面打开';
+        }
+      }else if(data.kind==='failed'){
+        broken=true;
+        if(!started)showFailure(data.reason==='QuotaExceededError'?'设备空间不足，请释放空间或选择在线打开。':'网络中断或文件校验失败，已下载的部分会保留。');
+        else if(!document.documentElement.hasAttribute('data-saved'))el('repair').hidden=false;
+      }else if(data.kind==='status'||data.kind==='repaired'){
+        if(data.complete||data.kind==='repaired')ready();
+        else{status(false,'离线文件不完整','请联网补全文件。');el('repair').hidden=false}
+      }
+    });
+    if(sw.controller){sw.controller.postMessage('status');launch()}
+    reg=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
+    if(reg.waiting)updateReady();
+    reg.addEventListener('updatefound',()=>monitor(reg.installing));
+    monitor(reg.installing);
+    if(!started&&reg.active&&!sw.controller){
+      // A newly installed home-screen window can start outside an existing worker.
+      await navigator.serviceWorker.ready;
+      if(!sw.controller&&!sessionStorage.getItem('atlas-reload')){
+        sessionStorage.setItem('atlas-reload','1');location.reload();
+      }else if(!sw.controller)online();
+    }
+  }
+  setTimeout(()=>{if(!started)el('online').hidden=false},12000);
+  boot().catch(()=>{if(!started)online()});
+})();
+</script>
+</body></html>
