@@ -19,13 +19,13 @@ module.exports=async(p,snap)=>{
    await click('role3');
    await slider.evaluate(e=>{e.value=490;e.dispatchEvent(new Event('input',{bubbles:true}))});
    await p.waitForTimeout(300);
-   if(id===2){await p.touchscreen.tap(195,222);assert.match(await p.locator(".cue").innerText(),/背阔肌/);console.log('pick:',await p.locator('.cue').innerText());await snap('pick')}
+   if(id===2){await p.touchscreen.tap(195,222);assert.match(await p.locator(".cue").innerText(),/背阔肌/);console.log('pick:',await p.locator('.cue').innerText());assert.match(await p.locator('.study-pin').innerText(),/背阔肌/);await snap('pick')}
    await click('angle');
  }
  await p.setViewportSize({width:844,height:390});await click('plan1');await click('step2');await snap('sportwide');
  await click('exit');await p.setViewportSize({width:360,height:720});await snap('homesmall');
  await click('mode3');await click('step2');await snap('sportsmall');
- await click('exit');await click('mode1');await click('layer3');await snap('footdeep');await click('back');
+ await click('exit');await click('mode1');await click('layer3');await snap('footdeep');await p.touchscreen.tap(165,324);await p.waitForTimeout(220);assert.equal(await p.locator('.study-pin').count(),1);await snap('foot-picked');await click('back');
  await click('mode2');await click('joint3');await click('back');
  await p.getByLabel('搜索解剖结构').click();
  const search=p.locator('input:not([type=range]):visible').first();

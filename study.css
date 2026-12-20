@@ -107,3 +107,9 @@ body:has([role=dialog],.detail-sheet,.search-panel) #study-tools{display:none}
 @media(max-height:680px){#study.neural small{display:none}}
 
 #study.neural #atlas-labels button{white-space:normal}
+
+#study .study-pin{position:absolute;top:0;left:0;pointer-events:none;z-index:1;font-size:13px;font-weight:600}
+#study .study-pin i,#study .study-pin span,#study .study-pin:after{position:absolute;top:0;left:0}
+#study .study-pin i{height:2px;background:#0b5262;transform-origin:left;box-shadow:0 0 2px #fff}
+#study .study-pin span{padding:5px 8px;white-space:nowrap;border-radius:8px;background:#12384b;color:#fff;box-shadow:0 2px 9px #18293733}
+#study .study-pin:after{content:'';width:10px;height:10px;transform:translate(-50%,-50%);background:#0b4352;border:2px solid white;border-radius:50%;box-shadow:0 0 0 2px #0b485c}

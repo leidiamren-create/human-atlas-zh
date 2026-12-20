@@ -8,6 +8,7 @@ import tarfile
 import urllib.request
 from pathlib import Path
 from PIL import Image
+from interface import upgrade
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -74,14 +75,14 @@ def main():
     marker = '"aria-label":`浏览面板`,children:['
     assert code.count(marker) == 1
     code = code.replace(marker, marker + '(0,Y.jsx)(Lr,{id:"atlas-access",variant:"ghost",onClick:()=>window.openAtlasMenu(),"aria-label":"离线与桌面",children:"离线"}),')
-    modules = {'atlas.js': code}
+    modules = {'atlas.js': upgrade(code), 'inspect.js': (HERE/'inspect.js').read_text('utf8')}
     for name in ['notes.js', 'workout.js', 'study.js']:
         modules[name] = (assets / name).read_text('utf8')
     folder = 'app-' + digest(''.join(modules.values()).encode())[:12] + '/'
     for name, source in modules.items():
         emit(folder + name, source)
     css = '\n'.join((assets / f).read_text('utf8') for f in ['index-De57iVFb.css', 'study.css'])
-    style = emit('atlas.css', css, True)
+    style = emit('atlas.css', css+'\n'+(HERE/'inspect.css').read_text('utf8'), True)
     for name in ['LICENSE.txt', 'THIRD_PARTY_NOTICES.txt', 'ATTRIBUTION.md']:
         emit(name, (SRC / name).read_bytes())
     with Image.open(ROOT / 'mobile/icon.png') as icon:
