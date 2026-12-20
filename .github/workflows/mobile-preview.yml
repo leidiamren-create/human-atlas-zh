@@ -2,7 +2,7 @@ name: Mobile previews
 on:
   push:
     branches: [preview/ios-harmony]
-    paths: ['mobile/**', 'ios/**', 'harmony/**', '.github/workflows/mobile-preview.yml', '*.py', '*.js', '*.css']
+    paths: ['mobile/**', 'harmony/**', '.github/workflows/mobile-preview.yml', '*.py', '*.js', '*.css']
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
           export PATH="$cli/tool/node/bin:$cli/bin:$cli/ohpm/bin:$cli/hvigor/bin:$JAVA_HOME/bin:$PATH"
           node -v
           ohpm install --registry https://ohpm.openharmony.cn/ohpm/
-          hvigorw assembleApp --mode project -p product=default -p buildMode=release --no-daemon
+          hvigorw assembleApp --mode project -p product=default -p buildMode=release --no-daemon --stacktrace
           find . -name '*.app' -o -name '*.hap'
           mkdir -p ../build/harmony
           cp build/outputs/default/*.app entry/build/default/outputs/default/*.hap ../build/harmony/
