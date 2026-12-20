@@ -1,3 +1,5 @@
+import {female} from './profile.js';
+export {female,mount,fit,catalog,switcher} from './profile.js';
 // Main atlas controls. State is owned by the existing React root.
 export const clear=s=>({...s,selected:[],isolate:false,zoomed:false,rotate:false});
 export function choose(s,id){
@@ -43,7 +45,7 @@ export function layers(Y,{r,R,B,z,se,l,j}){
   const {el,btn}=kit(Y);
   const presets=['体表','肌肉','内部','骨骼'].map((name,k)=>btn('layer'+k,name,()=>B(k),R===k));
   return el('nav',{className:'atlas-tabs','aria-label':'系统与分层'},
-    ...presets,btn('systems','图层',()=>se('layers'),l==='layers',false,'layers'));
+    ...presets.slice(female?1:0),btn('systems','图层',()=>se('layers'),l==='layers',false,'layers'));
 }
 export function dock(Y,{r,i,y,te,I,b,f,u,K,info,label}){
   const {el,btn}=kit(Y);

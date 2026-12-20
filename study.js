@@ -88,7 +88,10 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
   let mode=-1,action=0,layer=0,side=0,region=0,all=false,context=true,nerve=false;
   let playing=false,phase=0,cycle=0,speed=1,last=0,dirty=true,saved,fit=true,shown=false;
   let workout=null;const names=['神经','足底','关节','运动'];
-  const current=()=>actions[action],joint=()=>joints[current()[0]];
+  const rig=atlas.sex==='female'?{...joints,
+    '肩':{...joints['肩'],center:[147,1390,-23]},
+    '髋':{...joints['髋'],center:[101,891,-10]}}:joints;
+  const current=()=>actions[action],joint=()=>rig[current()[0]];
   const show=()=>{dirty=true};
   controls.addEventListener('change',show);
   // The anchor is on the paused surface and follows camera rotation.

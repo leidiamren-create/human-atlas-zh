@@ -22,7 +22,8 @@ export function phaseAt(t){
   return [k,k===0?0:k===2?1:ease(k===1?(t-.08)/.38:(.94-t)/.38)];
 }
 
-function skeleton(V,Q,M){
+function skeleton(V,Q,M,female){
+  const hipWidth=female?.101:.091,shoulderWidth=female?.147:.166;
   const vec=(...p)=>new V(...p), rot=(axis,a)=>new Q().setFromAxisAngle(axis,a);
   const X=vec(1,0,0),Z=vec(0,0,1),up=vec(0,1,0);
   const bones=Array.from({length:22},()=>new M());
@@ -47,26 +48,26 @@ function skeleton(V,Q,M){
     let root;
     for(const s of [1,-1]){
       const j=s===1?2:12;
-      const A=vec(s*.074,.072,-.023),K=vec(s*.077,.454,-.017),H=vec(s*.091,.89,-.017);
-      const S=vec(s*.166,1.39,-.025),E=vec(s*.215,1.116,-.031),W=vec(s*.254,.887,.024);
+      const A=vec(s*.074,.072,-.023),K=vec(s*.077,.454,-.017),H=vec(s*hipWidth,.89,-.017);
+      const S=vec(s*shoulderWidth,1.39,-.025),E=vec(s*.215,1.116,-.031),W=vec(s*.254,.887,.024);
       let a,k,h,foot=new Q();
       if(squat){
         a=vec(s*.152,.072,-.023);
         const shin=.045+.51*t,thigh=.055+1.37*t;
         k=a.clone().add(vec(s*.006,.382*Math.cos(shin),.382*Math.sin(shin)));
-        h=k.clone().add(vec(-s*.067,.431*Math.cos(thigh),-.431*Math.sin(thigh)));
+        h=k.clone().add(vec(s*(hipWidth-.158),.431*Math.cos(thigh),-.431*Math.sin(thigh)));
       }else if(push){
         a=vec(s*.105,.151,0);
         k=a.clone().add(K.clone().sub(A).applyQuaternion(torso));
         h=k.clone().add(H.clone().sub(K).applyQuaternion(torso));
         foot=rot(X,1.43);
       }else{
-        h=vec(s*.091,.946+.457*t,-.035-.018*t);
+        h=vec(s*hipWidth,.946+.457*t,-.035-.018*t);
         k=h.clone().add(K.clone().sub(H).applyQuaternion(rot(X,.09)));
         a=k.clone().add(A.clone().sub(K).applyQuaternion(rot(X,.23)));
         foot=rot(X,.18);
       }
-      root=h.clone().sub(vec(s*.091,0,0));
+      root=h.clone().sub(vec(s*hipWidth,0,0));
       place(0,hip,root,torso);
       const trunk=p=>p.clone().applyMatrix4(bones[0]);
       place(1,neck,trunk(neck),rot(X,squat?tilt*.35:push?tilt-.09:tilt));
@@ -196,7 +197,7 @@ function lighting(mat,uniforms){
 }
 export function createWorkout({ui,atlas,meshes,Mesh,Material,Vector,Attr,Geometry,Cylinder,stage,renderer,camera,controls,title,close,button,mark,projectMark}){
   const surface=assemble(atlas,meshes,Geometry,Attr);
-  const {pose,bones}=skeleton(Vector,camera.quaternion.constructor,camera.matrix.constructor);
+  const {pose,bones}=skeleton(Vector,camera.quaternion.constructor,camera.matrix.constructor,atlas.sex==='female');
   const uniforms={rig:{value:bones},loadLevel:{value:new Vector()},focusRole:{value:0},marked:{value:0},picking:{value:0}};
   const mat=new Material({side:2,roughness:.69});
   lighting(mat,uniforms);

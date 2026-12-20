@@ -50,7 +50,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
     assert.match(await page.locator('#offline-state').innerText(),/已保存/);
     await page.click('#dismiss');
     if(!process.env.ATLAS_URL&&!safari){
-      assert.equal([...counts].filter(([n])=>n.endsWith('.bin')).length,18);
+      assert.equal([...counts].filter(([n])=>n.endsWith('.bin')).length,19);
       assert([...counts].filter(([n])=>n.endsWith('.bin')&&!n.startsWith('models/body-0-')).every(([,n])=>n===1));
       update=true;
       await page.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update()});
@@ -66,6 +66,8 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
     await ready();
     console.log('Offline reopen OK');
     const snap=async name=>{await page.waitForTimeout(500);await page.screenshot({path:path.join('build',name+'.png')})};
+    if(!process.argv.includes('--nerves')&&!process.argv.includes('--inspect'))await require('./profiles.cjs')(page,snap);
+    if(process.argv.includes('--profiles')){assert.deepEqual(errors,[]);return}
     if(!process.argv.includes('--nerves'))await require('./inspect.cjs')(page,snap);
     if(process.argv.includes('--inspect')){assert.deepEqual(errors,[]);return}
     await require('./nerves.cjs')(page,snap);

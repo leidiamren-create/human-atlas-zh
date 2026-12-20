@@ -9,6 +9,7 @@ import urllib.request
 from pathlib import Path
 from PIL import Image
 from interface import upgrade
+from profiles import prepare
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -50,9 +51,10 @@ def fallback():
 
 def models():
     atlas = json.loads((SRC / 'models/atlas.json').read_bytes())
-    for chunk in atlas['chunks']:
+    overrides = prepare(atlas, SRC/'models')
+    for index,chunk in enumerate(atlas['chunks']):
         name = Path(chunk['url']).name
-        raw = (SRC / 'models' / name).read_bytes()
+        raw = overrides[index] if index in overrides else (SRC / 'models' / name).read_bytes()
         assert len(raw) == chunk['bytes'] and len(raw) % 4 == 0
         # Reversible byte planes reduce the download without quantizing coordinates.
         packed = b''.join(raw[i::4] for i in range(4))
@@ -76,6 +78,7 @@ def main():
     assert code.count(marker) == 1
     code = code.replace(marker, marker + '(0,Y.jsx)(Lr,{id:"atlas-access",variant:"ghost",onClick:()=>window.openAtlasMenu(),"aria-label":"离线与桌面",children:"离线"}),')
     modules = {'atlas.js': upgrade(code), 'inspect.js': (HERE/'inspect.js').read_text('utf8')}
+    modules['profile.js']=(HERE/'profile.js').read_text('utf8')
     for name in ['notes.js', 'workout.js', 'study.js']:
         modules[name] = (assets / name).read_text('utf8')
     folder = 'app-' + digest(''.join(modules.values()).encode())[:12] + '/'
@@ -84,7 +87,10 @@ def main():
     css = '\n'.join((assets / f).read_text('utf8') for f in ['index-De57iVFb.css', 'study.css'])
     style = emit('atlas.css', css+'\n'+(HERE/'inspect.css').read_text('utf8'), True)
     for name in ['LICENSE.txt', 'THIRD_PARTY_NOTICES.txt', 'ATTRIBUTION.md']:
-        emit(name, (SRC / name).read_bytes())
+        content=(SRC / name).read_bytes()
+        if name=='ATTRIBUTION.md':
+            content+=b'\n'+(ROOT/'PROFILES.md').read_bytes()
+        emit(name, content)
     with Image.open(ROOT / 'mobile/icon.png') as icon:
         for size in [180, 192, 512]:
             buf = io.BytesIO()

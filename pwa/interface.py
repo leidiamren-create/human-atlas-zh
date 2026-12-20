@@ -54,4 +54,22 @@ def upgrade(code):
     section('let u=i.isolate?i.selected.join(', 'if(x.enableRotate=h<.8',
         'if(inspect.sync(i,h,a||s,l))l=true;')
     sub('if(v.render(y,b),se=[]','if(v.render(y,b),inspect.project(i),se=[]')
+    # Select the anatomy profile before search, rendering and all study modes.
+    sub('(0,g.createRoot)(document.getElementById(`root`)).render((0,Y.jsx)(xS,{}));',
+        'AtlasUI.mount((0,g.createRoot)(document.getElementById(`root`)),Y,xS);')
+    sub('.then(e=>n(e)).catch(e=>{e.name!==`AbortError`', '.then(e=>n(AtlasUI.catalog(e,studyNames))).catch(e=>{e.name!==`AbortError`')
+    sub('r.boundingBox=W[n].clone(),r.computeBoundingSphere()',
+        'AtlasUI.fit(e,r,W[n],H[n]),r.boundingBox=W[n].clone(),r.computeBoundingSphere()')
+    sub('AtlasUI.layers(Y,{r,i,R,B,z,se,l,j})','AtlasUI.switcher(Y),AtlasUI.layers(Y,{r,i,R,B,z,se,l,j})')
+    sub('systems:[...w,`integumentary`]','systems:[`integumentary`]')
+    sub('color:C.find(t=>t.id===e)?.color??`#aebbb8`',
+        'color:e===`integumentary`?0xf2f5f7:C.find(t=>t.id===e)?.color??`#aebbb8`')
+    sub('r.has(i.system)||n.has(i.id)', '(r.has(i.system)&&!(i.internalOnly&&(e.layerPreset===`muscle`||r.has(`integumentary`))))||n.has(i.id)')
+    sub('基于 BodyParts3D 成人男性参考解剖数据的中文浏览器。','男女教学模型共用部分解剖结构。女性模型不提供体表层。')
+    sub('男性模型 · BodyParts3D`','`+(AtlasUI.female?"女性教学模型 · HRA 配准":"男性模型 · BodyParts3D")')
+    sub('预设分层按整个系统分组：体表 → 肌肉 → 内部系统 → 骨骼。每步整体关闭一组系统，',
+        '男性体表使用平滑白模。女性骨盆与部分内部器官采用 HuBMAP 女性参考网格，其余共用结构经过比例调整。分层按系统分组，')
+    sub('0.7.0 新增','0.8.0 女性教学模型使用 HuBMAP Human Reference Atlas United Female v1.5（Browne 与 Schlehlein，CC BY 4.0），经坐标配准及分组。完整来源见 ATTRIBUTION.md。0.7.0 新增')
+    sub('href:y?.nerveSource||','href:y?.id.startsWith("HRA-F-")?"https://doi.org/10.48539/HBM352.BTSQ.586":y?.nerveSource||')
+    sub('children:[y?.nerveSource?','children:[y?.id.startsWith("HRA-F-")?"HuBMAP HRA · CC BY 4.0 ":y?.nerveSource?')
     return "import * as AtlasUI from './inspect.js';"+code
