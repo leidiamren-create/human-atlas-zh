@@ -234,3 +234,38 @@ body:has(:is(.atlas-ui .mobile-open,.search-panel,[role=dialog])) #study #study-
  #study #study-tools button{min-height:41px;gap:2px}
  .atlas-ui .inspect-note{display:none}
 }
+
+.atlas-ui .profile-tabs{position:fixed;left:159px;top:var(--pad);display:flex;align-items:center;gap:2px;border:1px solid var(--edge);border-radius:13px;background:#152d43;padding:2px;z-index:5}
+.atlas-ui .profile-tabs button{font:600 14px/34px system-ui,sans-serif;padding:0;width:34px;border:0;background:transparent;color:#d2e5f0;border-radius:10px;cursor:pointer;touch-action:manipulation}
+.atlas-ui .profile-tabs button[aria-pressed=true]{background:#63e5dd;color:#0b303c}
+@media(min-width:930px){.atlas-ui .profile-tabs{left:183px}.atlas-ui .profile-tabs button{width:42px}}
+@media(max-width:410px){
+ .atlas-ui .identity h1{font-size:16px}
+ .atlas-ui .profile-tabs{left:142px}
+ .atlas-ui .top-actions{gap:3px}
+ .atlas-ui .top-actions #atlas-access{padding:0 6px}
+}
+@media(max-width:374px){
+ .atlas-ui .identity h1{font-size:0}
+ .atlas-ui .identity h1:before{content:"人体图谱";width:auto;height:auto;background:none;font-size:16px;vertical-align:top}
+ .atlas-ui .profile-tabs{left:86px}
+ .atlas-ui .top-actions button,.atlas-ui .top-actions .icon-button{width:34px}
+}
+@media(orientation:landscape) and (max-height:620px){
+ .atlas-ui .atlas-tabs{width:min(355px,calc(100% - 245px))}
+ .atlas-ui .profile-tabs{left:auto;right:170px;top:5px}
+ .atlas-ui .profile-tabs button{width:32px}
+}
+@media(orientation:landscape) and (max-width:630px){
+ .atlas-ui .atlas-tabs button{font-size:12px}
+ .atlas-ui .atlas-tabs svg{display:none}
+}
+
+@media(min-width:930px) and (max-width:1050px){
+ .atlas-ui .atlas-tabs{width:38vw}
+ .atlas-ui .top-actions span{display:none}
+}
+@media(min-width:375px) and (max-width:382px){
+ .atlas-ui .top-actions #atlas-access:before{display:none}
+ html[data-update] .atlas-ui .top-actions #atlas-access:before{display:inline}
+}
