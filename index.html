@@ -56,7 +56,7 @@ html[data-update] .top-actions #atlas-access::before{content:"有更新";display
     <p>神经走行　足底分层　关节动作　全身运动</p>
     <div class="transfer"><b id="phase" role="status">正在准备图谱</b><output id="percent"></output></div>
     <progress id="bar" max="100"></progress>
-    <p id="notice">首次下载约 38 MB，建议使用无线网络。</p>
+    <p id="notice">首次下载约 39 MB，建议使用无线网络。</p>
     <button id="retry" hidden>继续下载</button>
     <button id="online" hidden>仅在线打开</button>
     <noscript>请在浏览器启用 JavaScript 后重新打开。</noscript>
@@ -71,7 +71,7 @@ html[data-update] .top-actions #atlas-access::before{content:"有更新";display
   <button id="install" hidden>安装人体图谱</button>
   <button id="share">分享图谱</button>
   <p id="share-info" role="status"></p>
-  <small>离线文件约 38 MB。清除网站数据或设备存储空间不足时，可能需要重新下载。外部资料需联网查看。</small>
+  <small>离线文件约 39 MB。清除网站数据或设备存储空间不足时，可能需要重新下载。外部资料需联网查看。</small>
 </dialog>
 <script>(()=>{
   'use strict';
@@ -142,7 +142,7 @@ html[data-update] .top-actions #atlas-access::before{content:"有更新";display
     document.head.appendChild(link);
     try{
       await Promise.all([style,typeof DecompressionStream!=='function'?load('fflate-c3b34f2e9f5e.js'):null]);
-      await load('app-be54182c8867/atlas.js',true);
+      await load('app-8853eb14b402/atlas.js',true);
       el('launch').remove();
     }catch{
       showFailure('图谱资源无法打开，请检查网络后重新载入。');
