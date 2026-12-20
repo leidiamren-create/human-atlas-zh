@@ -111,7 +111,7 @@ def android():
     cmd = '.bat' if os.name=='nt' else ''
     run(bt/('aapt'+ext),'package','-f','-M',src/'AndroidManifest.xml','-S',src/'res','-I',jar,'-F','base.apk')
     (OUT/'classes').mkdir(exist_ok=True)
-    run('javac','-encoding','UTF-8','--release','8','-classpath',jar,'-d','classes',src/'MainActivity.java')
+    run('javac','-encoding','UTF-8','--release','8','-classpath',jar,'-d','classes',*sorted(src.glob('*.java')))
     run(bt/('d8'+cmd),'--min-api','26','--lib',jar,'--output','.',*sorted((OUT/'classes').rglob('*.class')))
     with zipfile.ZipFile(OUT/'base.apk','a',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
         z.write(OUT/'classes.dex','classes.dex')

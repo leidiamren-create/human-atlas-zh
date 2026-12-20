@@ -1,0 +1,32 @@
+name: Publish Android updates
+on:
+  push:
+    branches: [web/pwa]
+    paths: ['android/release-*.json', '.github/workflows/android-updates.yml']
+concurrency:
+  group: android-updates
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'leidiamren-create/human-atlas-zh' && github.ref == 'refs/heads/web/pwa'
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.8'
+      - name: Build and validate offline model data
+        run: |
+          python build.py
+      - name: Restore exact signed APK
+        run: python android/publish.py
+      - name: Publish signed APK and advance update feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+        run: python android/channel.py --publish

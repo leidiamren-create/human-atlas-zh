@@ -12,10 +12,12 @@ import java.util.*;
 
 public final class MainActivity extends Activity {
     private WebView web;
+    private Updater updater;
     private static final String HOST = "appassets.androidplatform.net";
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        updater = new Updater(this);
         web = new WebView(this);
         setContentView(web);
         if (android.os.Build.VERSION.SDK_INT >= 35) {
@@ -34,7 +36,13 @@ public final class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri uri = r.getUrl();
-                if ("https".equals(uri.getScheme()) && HOST.equals(uri.getHost())) return false;
+                if ("https".equals(uri.getScheme()) && HOST.equals(uri.getHost())) {
+                    if ("/check-update".equals(uri.getPath())) {
+                        if (r.isForMainFrame() && r.hasGesture()) updater.check(true);
+                        return true;
+                    }
+                    return false;
+                }
                 if (r.hasGesture() && "https".equals(uri.getScheme())) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW,uri)); }
                     catch (android.content.ActivityNotFoundException ignored) {}
@@ -64,7 +72,12 @@ public final class MainActivity extends Activity {
             if (!"true".equals(value)) super.onBackPressed();
         });
     }
-    @Override protected void onPause() { web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onActivityResult(int request,int result,Intent data) {
+        super.onActivityResult(request,result,data);
+        updater.result(request);
+    }
+    @Override protected void onStart() { super.onStart(); updater.start(); }
+    @Override protected void onPause() { updater.pause(); web.onPause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); updater.resume(); }
+    @Override protected void onDestroy() { updater.close(); web.destroy(); super.onDestroy(); }
 }

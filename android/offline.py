@@ -1,12 +1,17 @@
 """Build the self-contained Android web assets without a network or service worker."""
 import json
+from xml.etree import ElementTree
 from pathlib import Path
 from pwa.interface import upgrade
 from pwa.profiles import prepare
 
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'build/android08/assets/web'
-APK='HumanAtlas-ZH-0.8.0.apk'
+MANIFEST=ElementTree.parse(ROOT/'android/AndroidManifest.xml').getroot()
+NS='{http://schemas.android.com/apk/res/android}'
+VERSION=MANIFEST.attrib[NS+'versionName']
+CODE=int(MANIFEST.attrib[NS+'versionCode'])
+APK=f'HumanAtlas-ZH-{VERSION}.apk'
 
 
 def package(src):
@@ -38,6 +43,10 @@ def package(src):
       return out.buffer;
     }"""
     code=upgrade(code[:start]+unpack+code[end:])
+    marker='className:`about-copy`,children:['
+    assert code.count(marker)==1
+    link='(0,Y.jsx)(`a`,{href:"/check-update",style:{display:"block",padding:"12px",borderRadius:"10px",background:"#006761",color:"white",textAlign:"center",textDecoration:"none"},children:"检查更新 · 当前版本 '+VERSION+'"}),'
+    code=code.replace(marker,marker+link)
     (ASSETS/'assets/atlas.js').write_text(code,encoding='utf8',newline='\n')
     for path in [assets/'notes.js',assets/'workout.js',assets/'study.js',ROOT/'pwa/inspect.js',ROOT/'pwa/profile.js']:
         script=path.read_text('utf8')
