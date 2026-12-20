@@ -1,7 +1,0 @@
-{
-  "modelVersion": "6.0.1",
-  "name": "humanatlas",
-  "version": "0.5.1",
-  "description": "中文人体解剖图谱",
-  "dependencies": {}
-}
