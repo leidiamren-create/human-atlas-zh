@@ -1,5 +1,7 @@
 # HumanAtlas-ZH 中文 3D 人体解剖图谱
 
+本分支提供 [iPhone、iPad 和 HarmonyOS NEXT 开发预览与构建说明](MOBILE.md)。
+
 ## [下载 Android 0.5 预览版](https://github.com/leidiamren-create/human-atlas-zh/releases/download/v0.5-preview/HumanAtlas-ZH-0.5-preview.apk)
 
 选择 **HumanAtlas-ZH-0.5-preview.apk**。支持 Android 8.0 及以上，需支持 WebGL 2 的系统 WebView。图谱和动作离线可用，应用不申请网络权限。
