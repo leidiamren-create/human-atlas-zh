@@ -1,5 +1,9 @@
 # HumanAtlas-ZH 中文 3D 人体解剖图谱
 
+## [直接打开网页版 · 支持离线和添加到桌面](https://leidiamren-create.github.io/human-atlas-zh/)
+
+首次使用建议连接 Wi-Fi，约 38 MB。右上角出现「✓ 离线」即可断网使用。点这个按钮可以查看安装指引、分享链接或应用更新。[使用和构建说明](PWA.md)
+
 本分支提供 [iPhone、iPad 和 HarmonyOS NEXT 开发预览与构建说明](MOBILE.md)。
 
 ## [下载 Android 0.5 预览版](https://github.com/leidiamren-create/human-atlas-zh/releases/download/v0.5-preview/HumanAtlas-ZH-0.5-preview.apk)
