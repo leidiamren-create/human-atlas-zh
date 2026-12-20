@@ -1,0 +1,33 @@
+name: Publish Android 0.8.0
+on:
+  push:
+    branches: [web/pwa]
+    paths: ['android/release-0.8.0.json', '.github/workflows/android-08.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'leidiamren-create/human-atlas-zh' && github.ref == 'refs/heads/web/pwa'
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.8'
+      - name: Build and validate offline model data
+        run: |
+          python build.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python verify.py
+      - name: Restore exact signed APK
+        run: python android/publish.py
+      - name: Publish verified APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $apk = "build/android08/published/HumanAtlas-ZH-0.8.0.apk"
+          if ((Get-FileHash -LiteralPath $apk).Hash -ne "30123fcf27f6c586b00a34242f86feaf988e683f9af2def003e948e11d7da08b") { throw "APK mismatch" }
+          gh release create v0.8.0-android $apk --target $env:GITHUB_SHA --prerelease --title "HumanAtlas 中文版 0.8.0 · 安卓离线安装包" --notes-file android/RELEASE-0.8.0.md

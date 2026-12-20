@@ -96,6 +96,8 @@ def web(apk):
 
 
 def android():
+    from android.offline import APK,package
+    packaged=package(WEB)
     sdk = Path(os.environ['ANDROID_HOME'])
     bt = sdk/'build-tools'/os.environ.get('BUILD_TOOLS','35.0.1')
     jar = sdk/'platforms/android-35/android.jar'
@@ -113,11 +115,11 @@ def android():
     run(bt/('d8'+cmd),'--min-api','26','--lib',jar,'--output','.',*sorted((OUT/'classes').rglob('*.class')))
     with zipfile.ZipFile(OUT/'base.apk','a',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
         z.write(OUT/'classes.dex','classes.dex')
-        for path in sorted(WEB.rglob('*')):
+        for path in sorted(packaged.rglob('*')):
             if path.is_file():
-                z.write(path,path.relative_to(OUT).as_posix())
+                z.write(path,'assets/web/'+path.relative_to(packaged).as_posix())
     run(bt/('zipalign'+ext),'-f','-p','4','base.apk','aligned.apk')
-    result = 'HumanAtlas-ZH-0.5-preview.apk'
+    result = APK
     run(bt/('apksigner'+cmd),'sign','--ks',key,'--ks-pass','env:ATLAS_PASS','--out',result,'aligned.apk')
     run(bt/('apksigner'+cmd),'verify','--verbose','--print-certs',result)
     run(bt/('zipalign'+ext),'-c','-p','4',result)
