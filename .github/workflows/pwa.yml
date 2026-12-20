@@ -1,0 +1,43 @@
+name: Build offline web atlas
+on:
+  push:
+    branches: [web/pwa]
+    paths: ['pwa/**', 'mobile/icon.png', '*.py', '*.js', '*.css', '.github/workflows/pwa.yml']
+permissions:
+  contents: write
+concurrency:
+  group: atlas-static
+  cancel-in-progress: false
+jobs:
+  website:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Validate atlas and build offline site
+        run: |
+          python -m pip install pillow==12.2.0
+          python build.py
+          python verify.py
+          python pwa/build.py
+          node --check build/pwa/sw.js
+          node --check pwa/boot.js
+          node --input-type=module --check < build/pwa/app-*/atlas.js
+      - name: Stage only generated website for Pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          base=origin/gh-pages
+          if git show-ref --verify --quiet refs/remotes/origin/site-build; then base=origin/site-build; fi
+          export GIT_INDEX_FILE="$RUNNER_TEMP/site.index"
+          (cd build/pwa && git --git-dir="$GITHUB_WORKSPACE/.git" --work-tree=. add -f --all -- .)
+          tree=$(git write-tree)
+          git ls-tree "$tree"
+          sha=$(git commit-tree "$tree" -p "$base" -m "Publish web assets for $GITHUB_SHA")
+          git push origin "$sha:refs/heads/site-build"
+          echo "Site $sha"
