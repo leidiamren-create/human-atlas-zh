@@ -1,0 +1,9 @@
+/build/
+/*.apk
+*.idsig
+*.p12
+*.jks
+*.keystore
+__pycache__/
+node_modules/
+*.local
