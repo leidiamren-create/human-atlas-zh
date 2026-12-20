@@ -31,7 +31,7 @@ def adapt(code):
     replace('if(!_e.up(t.pointerId,t.clientX,t.clientY)||!u)return;', 'if(!_e.up(t.pointerId,t.clientX,t.clientY)||!u||study.pick(t))return;')
     replace('me.disconnect(),x.dispose()', 'study.dispose(),me.disconnect(),x.dispose()')
     replace('个模型部件 ', '个解剖部件 ')
-    replace('数据模型未作医学修订。','0.6.1 神经专题直接使用 Z-Anatomy 神经曲线、神经节和脊髓传导束（CC BY-SA 4.0）。经过配准与显示增强，非临床定位数据。0.5 新增全身运动与肌肉细分，新增肌肉网格来自 Z-Anatomy 及 Johan Bellander 的 BodyExplorer（CC BY-SA 4.0，已做坐标转换与配准）。颜色仅示意肌群分工，非肌电测量。足底分层与关节运动为教学演示。')
+    replace('数据模型未作医学修订。','0.6.2 神经专题直接使用 Z-Anatomy 神经分支、神经节和脊髓传导束的三维表面网格（CC BY-SA 4.0）。经过配准与显示增强，非临床定位数据。0.5 新增全身运动与肌肉细分，新增肌肉网格来自 Z-Anatomy 及 Johan Bellander 的 BodyExplorer（CC BY-SA 4.0，已做坐标转换与配准）。颜色仅示意肌群分工，非肌电测量。足底分层与关节运动为教学演示。')
     replace('te=y?S(y.name):null','te=y?(muscleNote(y.name)??S(y.name)):null')
     replace('href:`https://lifesciencedb.jp/bp3d/`,target:`_blank`,rel:`noreferrer`,children:[`解剖模型来源：BodyParts3D `',
             'href:y?.nerveSource||y?.id.startsWith("ZA-")?"https://github.com/Z-Anatomy/Models-of-human-anatomy":"https://lifesciencedb.jp/bp3d/",target:`_blank`,rel:`noreferrer`,children:[y?.nerveSource?"神经走行 · CC BY-SA 4.0 ":y?.id.startsWith("ZA-")?"Z-Anatomy · CC BY-SA 4.0 ":"BodyParts3D · CC BY 4.0 "')

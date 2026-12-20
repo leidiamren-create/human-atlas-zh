@@ -94,3 +94,16 @@ body:has([role=dialog],.detail-sheet,.search-panel) #study-tools{display:none}
  #study.neural .row button{min-height:30px;padding:2px}
 }
 @media(max-width:355px){#study.neural .row button{font-size:12px}}
+
+#study.neural .zooms b{font-size:12px;color:#16615b;padding-right:4px}
+#study.neural .zooms button:not(.chosen){background:#e2f2ec;color:#145f54}
+#study.neural #segments select{flex:1.7}
+#study.neural #segments button{min-width:52px}
+@media(orientation:landscape) and (max-height:620px){
+ #study.neural #study-head{max-height:none}
+ #study.neural .row{margin-top:3px}
+ #study.neural #study-card{max-height:calc(100% - 163px)}
+}
+@media(max-height:680px){#study.neural small{display:none}}
+
+#study.neural #atlas-labels button{white-space:normal}

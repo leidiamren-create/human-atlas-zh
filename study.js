@@ -99,7 +99,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
   // Region IDs are shared with nerve_names.txt. Keep label anchors on real vertices.
   let labelTimer,view=1, annotations=true,selected=null,focus=false;
   const focusWidth={value:0};
-  const regionNames=['全身','上肢','下肢','足底','躯背','头颈','脊髓'];
+  const regionNames=['全身','上肢','下肢','足趾','躯背','头颈','脊髓','手指','面部','前臂','小腿'];
   const nerveTitle=p=>p.zh||title(p.name)||p.name;
   const nerveKey=p=>nerveTitle(p).replace(/^[左右]/,'').replace(/（.*$/,'');
   const brain=p=>!p.nerveSource&&!/nerve|ganglion/i.test(p.name);
@@ -107,17 +107,35 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     '面神经 副神经 臂丛根 肩胛背神经 肩胛上神经 腋神经 脊神经后根 肋间神经 胸背神经 桡神经 脊髓白质 马尾 正中神经 臀上神经 尺神经 坐骨神经 股后皮神经 腓总神经 胫神经 腓肠神经 腓浅神经',
     '臂丛根 肩胛上神经 腋神经 肩胛背神经 胸背神经 肌皮神经 桡神经 尺神经 正中神经 前臂后皮神经 前臂骨间后神经 尺神经手背支 桡神经指背支 尺神经深支',
     '臀上神经 股外侧皮神经 坐骨神经 股神经 股后皮神经 隐神经 腓总神经 胫神经 腓肠内侧皮神经 腓肠神经 腓深神经 腓浅神经',
-    '足底内侧神经 足底外侧神经 足背内侧皮神经 足背中间皮神经 腓浅神经趾背支 腓深神经趾背支',
+    '足底内侧神经 足底外侧神经 足背内侧皮神经 足背中间皮神经 腓浅神经趾背支 腓深神经趾背支 足底内侧神经趾底固有支 足底外侧神经趾底固有支',
     '臂丛根 肩胛背神经 肩胛上神经 脊神经节 交感干 胸背神经 肋间神经 脊髓白质 脊神经后根 马尾 臀上神经',
     '面神经 三叉神经 前庭蜗神经 蜗神经 舌咽神经 舌下神经 颏神经 副神经 迷走神经',
-    '脊髓·楔束 脊髓·薄束 脊髓后角 脊髓前角 脊髓白质 脊髓小脑后束 脊髓丘脑侧束 脊髓·皮质脊髓侧束'
+    '脊髓·楔束 脊髓·薄束 脊髓后角 脊髓前角 脊髓白质 脊髓小脑后束 脊髓丘脑侧束 脊髓·皮质脊髓侧束',
+    '正中神经掌支 尺神经手背支 尺神经深支 桡神经指背支 尺神经指背支 正中神经指掌侧总神经 尺神经指掌侧总神经 正中神经指掌侧固有支 尺神经指掌侧固有支',
+    '面神经 眼神经 颏神经 颊神经 舌神经 上颌神经 下牙槽神经 舌下神经',
+    '正中神经 尺神经 桡神经浅支 尺神经肌支 正中神经肌支 前臂骨间前神经 前臂骨间后神经 前臂后皮神经',
+    '胫神经 隐神经 隐神经小腿内侧皮支 腓浅神经 腓深神经 腓肠神经 腓肠内侧皮神经'
   ];
   function neuralRole(p,context){
     const [lo,hi]=p.bounds;
+    if(detail()){
+      if((lo[0]+hi[0]>0)!==leftSide&&region!==8)return;
+      const r=p.nerveRegion;
+      const bone=p.system==='skeletal'&&context;
+      let include=false;
+      if(region===7)include=bone?lo[1]>.67&&hi[1]<.92&&Math.abs(lo[0]+hi[0])>.38:r===1&&lo[1]<.906;
+      if(region===3)include=bone?hi[1]<.145:r===2&&lo[1]<.104;
+      if(region===9)include=(bone?/radius$|ulna$/i.test(p.name):r===1)&&hi[1]>.90&&lo[1]<1.13;
+      if(region===10)include=(bone?/tibia$|fibula$/i.test(p.name):r===2)&&hi[1]>.12&&lo[1]<.47;
+      if(region===8)include=bone?lo[1]>1.45:r===5&&p.zh.startsWith(leftSide?'左':'右')&&/面神经|眼神经|颏神经|颊神经|舌神经|上颌神经|下牙槽神经|舌下神经|下颌|嗅神经/.test(p.zh);
+      if(!include)return;
+      if(bone)return 'ghost';
+      return isBack(p)?'dorsal':/肌支|交通支|皮支/.test(nerveKey(p))?'branch':'nerve';
+    }
+    if(p.id==='FJ1312'||p.id==='FJ1363')return; // Use the branched ophthalmic meshes in this study.
     if(p.system==='skeletal'&&context){
       if(!region||region===6&&/vertebra/.test(p.name.toLowerCase())&&lo[1]>1.01||region===1&&/clavicle|humerus|scapula|ulna$|radius$|hand|finger|thumb|metacarpal|carpal/i.test(p.name)||
          region===2&&hi[1]<1.05&&Math.max(Math.abs(lo[0]),Math.abs(hi[0]))<.21||
-         region===3&&hi[1]<.145||
          region===4&&lo[1]>.76&&hi[1]<1.56&&Math.max(Math.abs(lo[0]),Math.abs(hi[0]))<.185||
          region===5&&lo[1]>1.395)return 'ghost';
       return;
@@ -126,40 +144,75 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     const k=nerveKey(p),r=p.nerveRegion??5;
     if(region===1&&r!==1)return;
     if(region===2&&r!==2)return;
-    if(region===3&&(hi[1]>.145||r!==2))return;
     if(region===4&&r!==4&&r!==6&&!/肩胛|胸背|胸长|臀上|臂丛|肋间/.test(k))return;
     if(region===5&&(r!==5||lo[1]<1.31))return;
     if(region===6&&r!==6)return;
     if(brain(p))return 'brain';
     if(r===6)return 'cord';
+    if(p.segmentEnds&&isBack(p))return 'dorsal';
+    if(p.segmentEnds&&/支|皮神经|指掌侧|趾底/.test(k))return 'branch';
     return 'nerve';
   }
+  let piece=null,partIndex=-1,leftSide=true;
+  const detail=()=>region===3||region>=7;
+  const isBack=p=>/指背|手背|趾背|足背|前臂后|骨间后|小腿外侧|腓肠/.test(nerveKey(p));
+  const segmentCount=p=>p?.segmentEnds?.length||1;
   function neuralPanel(){
     const list=items.filter(m=>m.key!=='ghost'&&m.key!=='brain').sort((a,b)=>nerveKey(a.part).localeCompare(nerveKey(b.part),'zh-CN'));
-    const labels=region===3?['足背','足底','侧面']:['正面','背面','侧面'];
-    const top='<div class="row">'+[0,5,4,6,1,2,3].map(i=>button(regionNames[i],'region'+i,i===region)).join('')+
-      '</div><div class="row">'+group(labels,'orient',view)+button('标注','annotate',annotations)+button('骨骼','context',context)+'</div>';
+    const labels=region===3?['足背','足底','侧面']:region===7?['手掌','手背','侧面']:['正面','背面','侧面'];
+    const areas=ids=>ids.map(i=>button(regionNames[i],'region'+i,i===region)).join('');
+    const top='<div class="row">'+areas([0,5,4,6,1,2])+'</div>'+
+      '<div class="row zooms"><b>细分支</b>'+areas([8,9,7,10,3])+'</div>'+
+      '<div class="row">'+group(labels,'orient',view)+(detail()?button(leftSide?'左侧 ⇄':'右侧 ⇄','flip'):'')+
+      button('标注','annotate',annotations)+button('骨骼','context',context)+'</div>';
     const bottom='<div class="row"><select id="nerve-list" aria-label="查找当前区域神经"><option value="">查找神经 · '+list.length+' 项</option>'+
-      list.map(m=>'<option value="'+m.part.id+'">'+nerveTitle(m.part)+'</option>').join('')+
-      '</select>'+button('聚焦','focus')+button('清除','unpick')+'</div>';
+      list.map(m=>'<option value="'+m.part.id+'">'+nerveTitle(m.part)+(segmentCount(m.part)>1?' · '+segmentCount(m.part)+' 段':'')+'</option>').join('')+
+      '</select>'+button('聚焦','focus')+button('清除','unpick')+'</div><div id="segments"></div>';
     return [top,bottom];
   }
-  function selectNerve(hit){
-    const reset=focus;
-    selected=hit||null;focus=false;
+  function removePiece(){
+    if(!piece)return;
+    stage.remove(piece);piece.geometry.dispose();piece=null;
+  }
+  function selectNerve(hit,index=-1,keepFocus=false){
+    const reset=focus,ends=hit?.part.segmentEnds;
+    removePiece();
+    selected=hit||null;focus=keepFocus&&reset&&!!hit;
+    partIndex=ends?.length>1?index:-1;
+    if(partIndex>=0){
+      // Copy just the chosen triangles. Never mutate the atlas mesh or its picking indices.
+      const src=hit.geometry,geo=new Geometry();
+      const ids=src.index.array.subarray(ends[index-1]||0,ends[index]);
+      for(const name of ['position','normal']){
+        const attr=src.attributes[name],arr=new attr.array.constructor(ids.length*3);
+        ids.forEach((id,i)=>arr.set(attr.array.subarray(id*3,id*3+3),i*3));
+        geo.setAttribute(name,new Attr(arr,3,attr.normalized));
+      }
+      geo.computeBoundingBox();
+      piece=new Mesh(geo,material('highlight'));
+      piece.renderOrder=9;stage.add(piece);
+    }
     for(const obj of items){
-      const active=obj===selected;
-      obj.visible=true;
+      const active=obj===selected&&!piece;
+      obj.visible=!focus||active;
       obj.material=material(active?'highlight':obj.key);
       obj.renderOrder=active?8:0;
     }
     const tip=ui.querySelector('#study-tip'),list=ui.querySelector('#nerve-list');
     if(!list)return;
     list.value=hit?.part.id||'';
+    const steps=ui.querySelector('#segments');
+    const count=segmentCount(hit?.part);
+    steps.innerHTML=count>1?'<div class="row">'+button('整组','entire',!piece)+button('上一段','prev')+
+      '<select id="segment-list" aria-label="选择模型分段"><option value="-1">逐段查看</option>'+
+      ends.map((_,i)=>'<option value="'+i+'">第 '+(i+1)+' / '+count+' 段</option>').join('')+
+      '</select>'+button('下一段','next')+'</div>':'';
+    if(count>1)steps.querySelector('select').value=String(partIndex);
     tip.textContent=hit?nerveTitle(hit.part)+(hit.part.nerveSource?' · Z-Anatomy':' · BodyParts3D'):
-      region===6?'脊髓 · 选择传导束或灰质结构查看':'金色 · 周围神经　米色 · 脑与脊髓';
-    ui.querySelector('[data-do=focus]').disabled=!hit;
-    ui.querySelector('[data-do=focus]').textContent='聚焦';
+      region===6?'脊髓 · 选择传导束或灰质结构查看':detail()?(leftSide?'左':'右')+regionNames[region]+' · 点选分支查看独立网格':'点选神经可逐段查看 · 细分支可直接放大';
+    const focusButton=ui.querySelector('[data-do=focus]');
+    focusButton.disabled=!hit;
+    focusButton.textContent=focus?'全景':'聚焦';
     ui.querySelector('[data-do=unpick]').disabled=!hit;
     if(reset)fit=true;
     dirty=true;
@@ -190,7 +243,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
       anchor.project(camera);
       const x=(1+anchor.x)*w/2,y=(1-anchor.y)*h/2;
       const right=x>end/2?1:0;
-      if(x<66||x>end-66||y<y0||y>y1||anchor.z>1)continue;
+      if(x<40||x>end-40||y<y0||y>y1||anchor.z>1)continue;
       labels[right].push({x,y,name,id:obj.part.id});
     }
     let html='';
@@ -203,7 +256,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
         const top=Math.min(y1-10-30*(n-i-1),Math.max(last+30,y,y0+10));
         last=top;
         const short=name.replace('脊髓·','');
-        const width=Math.max(42,short.length*11+12);
+        const width=Math.max(42,Math.min(region===3?78:160,short.length*11+12));
         const left=side?end-width-3:3;
         const edge=side?left:left+width;
         if((side?edge-x:x-edge)<4)continue;
@@ -230,12 +283,13 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     ui.classList.toggle('neural',mode===0);
     ui.innerHTML=(mode===0?'<div id="atlas-labels"></div>':'')+'<section id="study-head"><header>'+button('‹ 返回','back')+'<strong>'+['神经走行','足底肌群','关节动作'][mode]+'</strong>'+button('回正','fit')+'</header>'+top+'</section>'+
       '<section id="study-card"><div id="study-tip" aria-live="polite">'+(mode===2?'左侧 · '+jointName+'关节'+move:mode===1?'从足底向上看':'金色 · 神经系统')+'　/　点按查看结构</div>'+bottom+
-      '<small>'+(mode===2?'自动回位仅供重播 · 角度为相对参考姿势的变化量':mode===0?'点按神经或标注查看 · 走行按模型显示，粗细已增强':nerve?'神经叠加显示 · 粗细已增强':'拖动旋转 · 双指缩放 · 仅显示模型收录的足底肌')+'</small></section>';
+      '<small>'+(mode===2?'自动回位仅供重播 · 角度为相对参考姿势的变化量':mode===0?'按原模型分段，编号仅供浏览 · 粗细已增强':nerve?'神经叠加显示 · 粗细已增强':'拖动旋转 · 双指缩放 · 仅显示模型收录的足底肌')+'</small></section>';
     if(mode===0)selectNerve(null);
     dirty=true;
   }
 
   function clear(){
+    removePiece();
     for(const obj of items){
       stage.remove(obj);
       if(obj.dynamic)obj.geometry.dispose();
@@ -246,14 +300,14 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     if(!materials.has(key)){
       const ghost=key==='ghost';
       const marked=key==='highlight';
-      const data=new Material({color:ghost?0x94a4a8:key==='overlay'?0xf9b40d:marked?0x008987:key==='nerve'?0xc47b06:
+      const data=new Material({color:ghost?0x94a4a8:key==='overlay'?0xf9b40d:marked?0x008987:key==='branch'?0xd94714:key==='dorsal'?0x8754af:key==='nerve'?0xc47b06:
         key==='brain'?0xc8ab8c:key==='cord'?0xd8c4a0:rgb[key],roughness:.74,side:2,
         transparent:ghost||marked,opacity:ghost?.18:1,depthTest:key!=='overlay'&&!marked,depthWrite:!ghost&&!marked});
-      if(key==='nerve'||marked){
+      if(key==='nerve'||key==='branch'||key==='dorsal'||marked){
         data.onBeforeCompile=shader=>{
           shader.uniforms.atlasStroke=focusWidth;
           shader.vertexShader='uniform float atlasStroke;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-            'vec3 transformed = position + normal * (atlasStroke * '+(marked?'1.5 + 0.00045':'1.0')+');');
+            'vec3 transformed = position + normal * (atlasStroke * '+(marked?'1.5 + 0.00012':'1.0')+');');
         };
         data.customProgramCacheKey=()=>key;
       }
@@ -341,24 +395,34 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     const head=ui.querySelector('#study-head').getBoundingClientRect(),card=ui.querySelector('#study-card').getBoundingClientRect();
     const wide=matchMedia('(orientation:landscape) and (max-height:620px)').matches;
     const width=wide?card.left-8:w,height=wide?h:card.top-head.bottom;
-    const dir=new Vector(...(mode===2?joint().view:mode===1?[0,-1,.0001]:view===2?[1,.01,0]:region===3?[0,view===1?-1:1,.0001]:[0,.001,view===1?-1:1])).normalize();
+    const dir=new Vector(...(mode===2?joint().view:mode===1?[0,-1,.0001]:view===2?[detail()&&!leftSide?-1:1,.01,0]:region===3?[0,view===1?-1:1,.0001]:[0,.001,view===1?-1:1])).normalize();
     const right=new Vector().crossVectors(new Vector(0,1,0),dir).normalize();
     const up=new Vector().crossVectors(dir,right);
     const limits=[[Infinity,-Infinity],[Infinity,-Infinity],[Infinity,-Infinity]];
     const axes=[right,up,dir];
     for(const deg of (mode===2?[current()[2],(current()[2]+current()[3])/2,current()[3]]:[0])){
       if(mode===2)pose(deg);
-      for(const obj of items){
-        if(mode===0&&focus&&selected&&obj!==selected)continue;
+      for(const obj of (mode===0&&focus&&selected?[piece||selected]:items)){
         obj.updateMatrix();
         if(obj.dynamic)obj.geometry.computeBoundingBox();
-        const box=obj.geometry.boundingBox;
+        let box=obj.geometry.boundingBox;
+        if(mode===0&&detail()&&!focus){
+          // A long trunk entering a local view must not pull the camera back to the shoulder or pelvis.
+          const [x,y,z,dx,dy,dz]=({
+            7:[.269,.824,.05,.06,.104,.052],3:[.108,.056,.022,.069,.065,.12],
+            8:[.033,1.583,.031,.048,.092,.076],9:[.23,1.027,.001,.062,.15,.065],
+            10:[.087,.292,-.04,.067,.206,.075]
+          })[region];
+          const cx=leftSide?x:-x;
+          box={min:new Vector(cx-dx,y-dy,z-dz),max:new Vector(cx+dx,y+dy,z+dz)};
+        }
         for(let i=0;i<8;i++){
           const p=new Vector((i&1?box.max:box.min).x,(i&2?box.max:box.min).y,(i&4?box.max:box.min).z).applyMatrix4(obj.matrix);
           axes.forEach((axis,k)=>{
             const q=p.dot(axis),l=limits[k];l[0]=Math.min(l[0],q);l[1]=Math.max(l[1],q);
           });
         }
+        if(mode===0&&detail()&&!focus)break;
       }
     }
     controls.target.set(0,0,0);
@@ -371,6 +435,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
   }
   function close(){
     workout?.dispose();workout=null;
+    if(mode===0)controls.minDistance=saved.min;
     clear();mode=-1;playing=false;
     document.body.classList.remove('studying');
     camera.clearViewOffset();
@@ -391,6 +456,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     const i=Number(cmd.slice(-1));
     if(cmd.startsWith('mode')){
       saved={position:camera.position.clone(),target:controls.target.clone(),auto:controls.autoRotate,view:camera.view&&{...camera.view}};
+      if(i===0){saved.min=controls.minDistance;controls.minDistance=.015}
       controls.autoRotate=false;document.body.classList.add('studying');mode=i;context=true;
       if(mode===3){
         workout=createWorkout({ui,atlas,meshes,Mesh,Material,Vector,Attr,Geometry,Cylinder,stage,renderer,camera,controls,title,close,button});
@@ -401,9 +467,15 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     else if(cmd==='fit'){fit=true;return}
     else if(cmd==='play'){playing=!playing;if(playing)cycle=phase*.68;panel();return}
     else if(cmd==='speed'){speed=speed===1?.5:speed===.5?.25:1;panel();return}
+    else if(cmd==='flip'){leftSide=!leftSide}
+    else if(['entire','prev','next'].includes(cmd)){
+      const n=segmentCount(selected.part);
+      const index=cmd==='entire'?-1:cmd==='next'?(partIndex+1)%n:(Math.max(0,partIndex)-1+n)%n;
+      selectNerve(selected,index,true);return;
+    }
     else if(cmd==='focus'){
       focus=!focus;fit=true;e.target.textContent=focus?'全景':'聚焦';
-      if(region===6)for(const obj of items)obj.visible=!focus||obj===selected;
+      for(const obj of items)obj.visible=!focus||(!piece&&obj===selected);
       return;
     }else if(cmd==='unpick'){selectNerve(null);return}
     else if(cmd.startsWith('orient')){
@@ -415,19 +487,19 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     else if(cmd==='all')all=true;
     else if(cmd==='context')context=!context;
     else if(cmd.startsWith('side'))side=i;
-    else if(cmd.startsWith('region')){region=i;if(i===3)view=1}
+    else if(cmd.startsWith('region')){region=Number(cmd.slice(6));view=region===8?2:region===7||region===9?0:1}
     else if(cmd.startsWith('layer')){all=false;layer=i}
     else if(cmd.startsWith('joint')){action=actions.findIndex(a=>a[0]===Object.keys(joints)[i]);resetMotion()}
     else if(cmd.startsWith('move')){action=i;resetMotion()}
     rebuild();
   };
   ui.oninput=e=>{
-    if(mode===0){selectNerve(items.find(m=>m.part.id===e.target.value));return}
+    if(mode===0)return;
     if(workout)return workout.input(e.target.value);
     playing=false;phase=Number(e.target.value)/1000;dirty=true;
     ui.querySelector('[data-do=play]').textContent='播放';
   };
-  ui.onchange=e=>{if(e.target.id==='nerve-list')selectNerve(items.find(m=>m.part.id===e.target.value))};
+  ui.onchange=e=>{if(e.target.id==='segment-list')return selectNerve(selected,Number(e.target.value),true);if(e.target.id==='nerve-list')selectNerve(items.find(m=>m.part.id===e.target.value))};
   const resize=()=>{fit=true};
   const observer=new ResizeObserver(resize);observer.observe(canvas);
   window.studyBack=()=>{
@@ -457,11 +529,13 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
         ui.querySelector('output').textContent=playing&&cycle>.76?'回位':Math.round(Math.abs(deg))+'°';
       }
       if(mode===0){
-        focusWidth.value=Math.min(.0026,camera.position.distanceTo(controls.target)*.55/canvas.clientHeight);
+        focusWidth.value=Math.min(.0026,camera.position.distanceTo(controls.target)*(detail()?.75:.62)/canvas.clientHeight);
         const labels=ui.querySelector('#atlas-labels');
-        labels.replaceChildren();
-        clearTimeout(labelTimer);
-        if(annotations&&!focus)labelTimer=setTimeout(()=>{if(mode===0)makeLabels()},100);
+        if(!annotations||focus)labels.replaceChildren();
+        else if(!labelTimer)labelTimer=setTimeout(()=>{
+          labelTimer=null;
+          if(mode===0)makeLabels();
+        },80);
       }
       renderer.render(stage,camera);dirty=false;return true;
     },
@@ -472,15 +546,18 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
       ray.setFromCamera({x:2*(e.clientX-box.left)/box.width-1,y:1-2*(e.clientY-box.top)/box.height},camera);
       const hits=ray.intersectObjects(items.filter(m=>m.visible&&m.key!=='ghost'),false);
       if(mode===0){
-        let picked=hits.find(h=>h.object.key==='nerve'||h.object.key==='cord');
+        let picked=hits.find(h=>['nerve','branch','dorsal','cord'].includes(h.object.key));
         if(!picked){
           for(const [x,y] of [[3,0],[-3,0],[0,3],[0,-3],[5,4],[-5,-4],[5,-4],[-5,4]]){
             ray.setFromCamera({x:2*(e.clientX+x-box.left)/box.width-1,y:1-2*(e.clientY+y-box.top)/box.height},camera);
-            picked=ray.intersectObjects(items.filter(m=>m.visible&&m.key==='nerve'),false)[0];
+            picked=ray.intersectObjects(items.filter(m=>m.visible&&['nerve','branch','dorsal'].includes(m.key)),false)[0];
             if(picked)break;
           }
         }
-        selectNerve((picked||hits[0])?.object);return true;
+        if(focus)return true;
+        const hit=picked||hits[0];
+        const segment=hit?.object.part.segmentEnds?.findIndex(end=>hit.faceIndex*3<end);
+        selectNerve(hit?.object,segment);return true;
       }
       const hit=(mode===1&&nerve&&hits.find(h=>h.object.key==='overlay')||hits[0])?.object;
       items.forEach(m=>m.material=material(m===hit?'selected':m.key));

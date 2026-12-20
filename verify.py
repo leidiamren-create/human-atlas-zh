@@ -5,7 +5,7 @@ from build import WEB
 def verify():
     atlas=json.loads((WEB/'models/atlas.json').read_bytes())
     parts=atlas['parts']
-    assert len(set(p['id'] for p in parts))==len(parts)==2601
+    assert len(set(p['id'] for p in parts))==len(parts)==2603
     muscles=[p for p in parts if p['system']=='muscular']
     assert len(muscles)==520 and all(p.get('zh') for p in muscles)
     assert sum(p['id'].startswith('ZA-') for p in muscles)==74
@@ -23,14 +23,22 @@ def verify():
                      'superficial part of masseter','deep part of masseter','extensor digitorum brevis'):
             hits=[p for p in muscles if p['name']==side+' '+name]
             assert len(hits)==1 and sum(b[0] for b in hits[0]['bounds'])*direction>0,(side,name)
-    assert sum(p['system']=='nervous' for p in parts)==416
+    assert sum(p['system']=='nervous' for p in parts)==418
     assert not any(p['id'].startswith('ZH-') or 'schematic' in p['name'].lower() for p in parts)
     paths=[p for p in parts if p.get('nerveSource')]
-    assert len({p['zh'] for p in paths})==len(paths)==277
-    assert sum(p['nerveSource']=='curve' for p in paths)==240
-    assert sum(p['nerveSource']=='mesh' for p in paths)==37
-    assert by_id['ZA-N-right-cochlear-nerve']['nerveSource']=='mesh'
-    assert by_id['ZA-N-left-cochlear-nerve']['nerveSource']=='curve'
+    assert len({p['zh'] for p in paths})==len(paths)==279
+    assert all(p['nerveSource']=='mesh' for p in paths)
+    grouped=[p for p in paths if 'segmentEnds' in p]
+    assert len(grouped)==246 and sum(len(p['segmentEnds']) for p in grouped)==885
+    for p in grouped:
+        ends=p['segmentEnds']
+        assert ends[-1]==p['indexCount']
+        assert all(a<b and b%3==0 for a,b in zip([0]+ends,ends))
+    for side in ('left','right'):
+        for name,count in [('ophthalmic-nerve',5),('facial-nerve-vii',12),
+                           ('proper-palmar-digital-branches-of-median-nerve',7),
+                           ('proper-plantar-digital-branches-of-medial-plantar-nerve',5)]:
+            assert len(by_id[f'ZA-N-{side}-{name}']['segmentEnds'])==count
     spinal=[p for p in paths if p['nerveRegion']==6]
     assert len(spinal)==28 and all(p['nerveSource']=='mesh' for p in spinal)
     assert all(p['bounds'][1][1]-p['bounds'][0][1]>.09 for p in spinal)

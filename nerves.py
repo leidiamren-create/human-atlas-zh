@@ -1,8 +1,8 @@
-"""Register Z-Anatomy nerve curves, the source ganglia and spinal cord meshes."""
-from math import cos, sin, pi, sqrt, dist, ceil
+"""Register the baked Z-Anatomy nerve, ganglion and spinal cord surfaces."""
+from math import sqrt
 from pathlib import Path
-import gzip, json, re, struct
-from nerve_paths import read_meshes
+import re, struct
+from nerve_paths import read_meshes, split_surfaces
 
 ROOT = Path(__file__).resolve().parent
 
@@ -22,7 +22,11 @@ def register(x, h, back):
     # Horizontal rotation from metatarsals 1-5 and calcaneus.
     aligned = (complex(x,z)-complex(94.913,26.053))*complex(.973,-.23)+complex(105.916,30.666)
     p = base*(1-foot)+aligned*foot
-    return (side*p.real,height,p.imag)
+    # Capitate and distal phalanx centres in the two atlases differ by
+    # 28 and 32 mm in height, respectively. Blend back into the forearm.
+    hand = arm * clamp((1020-h)/160)
+    height += hand * (10 + 4*clamp((844-h)/138))
+    return (side*p.real,height,p.imag - 2*hand*clamp((844-h)/138))
 
 
 def norm(v):
@@ -34,57 +38,9 @@ def cross(a,b):
     return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 
 
-def tube(lines):
-    pos, normals, faces = [], [], []
-    count=7
-    ring=[(cos(i*2*pi/count),sin(i*2*pi/count)) for i in range(count)]
-    for line in lines:
-        pts=[]
-        for a,b in zip(line,line[1:]):
-            segments=min(9,max(2,ceil(dist(a[0][:3],b[0][:3])/7)))
-            for j in range(segments):
-                t=j/segments
-                u=1-t
-                pts.append(tuple(u**3*p+3*u*u*t*q+3*u*t*t*r+t**3*s for p,q,r,s in zip(a[0],a[2],b[1],b[0])))
-        pts.append(line[-1][0])
-        centers=[]
-        for x,h,z,r in pts:
-            p=register(x,h,z)
-            if not centers or dist(p,centers[-1][0])>.06:
-                centers.append((p,r))
-        if len(centers)<2:continue
-        u=[1,0,0]
-        for i,(p,radius) in enumerate(centers):
-            left,right=centers[max(i-1,0)][0],centers[min(i+1,len(centers)-1)][0]
-            tangent=norm([b-a for a,b in zip(left,right)])
-            if abs(sum(a*b for a,b in zip(tangent,u)))>.98:
-                u=[0,1,0] if abs(tangent[1])<.9 else [0,0,1]
-            v=norm(cross(tangent,u))
-            u=cross(v,tangent)
-            start=len(pos)//3
-            for j,(co,si) in enumerate(ring):
-                n=[co*a+si*b for a,b in zip(u,v)]
-                pos.extend((a+radius*b)/1000 for a,b in zip(p,n))
-                normals.extend(round(a*32767) for a in n)
-                if i:
-                    a,b=start+j,start+(j+1)%count
-                    faces.extend([a-count,b-count,a,b-count,b,a])
-    return pos,normals,faces
-
-
-def curves(lines,mirror=False):
-    for raw in lines:
-        if len(raw)<2:continue
-        points=[]
-        for row in raw:
-            radius=max(.1,row[9]*.005)
-            points.append([((-1 if mirror else 1)*row[k]/10,row[k+2]/10,row[k+1]/10,radius) for k in (0,3,6)])
-        yield points
-
-
-def surface(data):
+def surface(data, scale=10):
     points,faces=data
-    vertices=[register(x/10,z/10,y/10) for x,y,z in points]
+    vertices=[register(x/scale,z/scale,y/scale) for x,y,z in points]
     normals=[[0,0,0] for v in points]
     for tri in faces:
         a,b,c=[vertices[i] for i in tri]
@@ -104,7 +60,7 @@ def append_nerves(atlas,folder):
         buf.extend(bytes(-len(buf)%4))
         return offset
 
-    def add(raw,zh,region,geometry,kind):
+    def add(raw,zh,region,geometry,segments=None):
         pos,normal,idx=geometry
         side=raw[-1] if raw.endswith(('.l','.r')) else None
         name=raw[:-2] if side else raw
@@ -114,9 +70,11 @@ def append_nerves(atlas,folder):
         assert idx and len(normal)==len(pos),raw
         bounds=[[fn(pos[k::3]) for k in range(3)] for fn in (min,max)]
         atlas['parts'].append(dict(id=uid,name=en,zh=label,conceptId=uid,system='nervous',
-            nerveRegion=region,nerveSource=kind,chunk=len(atlas['chunks']),
+            nerveRegion=region,nerveSource='mesh',chunk=len(atlas['chunks']),
             positions=write(pos,'f'),normals=write(normal,'h'),indices=write(idx,'I'),
             vertexCount=len(pos)//3,indexCount=len(idx),bounds=bounds))
+        if segments:
+            atlas['parts'][-1]['segmentEnds']=segments
         atlas['concepts'].append(dict(id=uid,name=en,elements=[uid]))
         atlas['triangles']+=len(idx)//3
 
@@ -124,22 +82,22 @@ def append_nerves(atlas,folder):
     for row in (ROOT/'nerve_names.txt').read_text('utf8').splitlines():
         key,zh,region=row.split('|')
         names[key]=(zh,int(region))
-    source,mesh=json.loads(gzip.decompress((ROOT/'assets/za-nerve-curves.gz').read_bytes()))
-    for raw,lines in source.items():
+    for raw,(points,faces) in read_meshes(ROOT/'assets/za-nerve-curves.gz','i'):
         key=raw if raw=='Cauda equina' else raw[:-2]
-        if key in ('Ophthalmic nerve','Optic nerve (II)','Trochlear nerve (IV)'):
-            continue  # Already present in BodyParts3D.
-        runs=list(curves(lines))
-        if raw=='Cauda equina':
-            runs.extend(curves(lines,True))
-        add(raw,*names[key],tube(runs),'curve')
-    for raw,data in mesh.items():
-        add(raw,*names[raw[:-2]],surface(data),'mesh')
+        if key in ('Optic nerve (II)','Trochlear nerve (IV)'):
+            continue  # Single surfaces already represented by BodyParts3D.
+        groups=split_surfaces(points,faces)
+        ends=[]
+        ordered=[]
+        for group in groups:
+            ordered.extend(group)
+            ends.append(3*len(ordered))
+        add(raw,*names[key],surface((points,ordered),50),ends)
     (folder/'paths.bin').write_bytes(buf)
     atlas['chunks'].append(dict(url='/models/paths.bin',bytes=len(buf)))
     buf.clear()
     for raw,data in read_meshes(ROOT/'assets/za-neural-meshes.gz'):
         key=raw[:-2] if raw.endswith(('.l','.r')) else raw
-        add(raw,*names[key],surface(data),'mesh')
+        add(raw,*names[key],surface(data))
     (folder/'spine.bin').write_bytes(buf)
     atlas['chunks'].append(dict(url='/models/spine.bin',bytes=len(buf)))
