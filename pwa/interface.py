@@ -72,4 +72,13 @@ def upgrade(code):
     sub('0.7.0 新增','0.8.0 女性教学模型使用 HuBMAP Human Reference Atlas United Female v1.5（Browne 与 Schlehlein，CC BY 4.0），经坐标配准及分组。完整来源见 ATTRIBUTION.md。0.7.0 新增')
     sub('href:y?.nerveSource||','href:y?.id.startsWith("HRA-F-")?"https://doi.org/10.48539/HBM352.BTSQ.586":y?.nerveSource||')
     sub('children:[y?.nerveSource?','children:[y?.id.startsWith("HRA-F-")?"HuBMAP HRA · CC BY 4.0 ":y?.nerveSource?')
-    return "import * as AtlasUI from './inspect.js';"+code
+    # One surface annotation store for the atlas, nerve and plantar views.
+    sub('function yS({atlas:e,state:t,', 'function yS({atlas:e,state:t,restoreAtlas,')
+    sub('(0,Y.jsx)(yS,{atlas:t,state:', '(0,Y.jsx)(yS,{atlas:t,restoreAtlas:next=>{b(null);f(false);u(null);i(next)},state:')
+    sub('label:U});let be=new Vx,xe=-1,Se=',
+        'label:U});const marks=mountMarks({atlas:e,meshes:V,camera:b,controls:x,canvas:v.domElement,Vector:Q,Raycaster:tS,label:U,study,ready:()=>u,getState:()=>o.current,canPick:()=>j(o.current,e.parts),restoreAtlas,redraw:()=>{l=true}});let be=new Vx,xe=-1,Se=')
+    sub('||!u||study.pick(t)', '||!u||marks.pick(t)||study.pick(t)')
+    sub('x.autoRotate=i.rotate&&!i.isolate', 'x.autoRotate=i.rotate&&!marks.active&&!i.isolate')
+    sub('inspect.project(i),se=[]', 'inspect.project(i),marks.project(),se=[]')
+    sub('inspect.dispose(),study.dispose()', 'marks.dispose(),inspect.dispose(),study.dispose()')
+    return "import {mountMarks} from './marks.js';import * as AtlasUI from './inspect.js';"+code

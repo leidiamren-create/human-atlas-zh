@@ -66,6 +66,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
     await ready();
     console.log('Offline reopen OK');
     const snap=async name=>{await page.waitForTimeout(500);await page.screenshot({path:path.join('build',name+'.png')})};
+    if(process.argv.includes('--marks')){await require('./marks.cjs')(page,snap);assert.deepEqual(errors,[]);return}
     if(!process.argv.includes('--nerves')&&!process.argv.includes('--inspect'))await require('./profiles.cjs')(page,snap);
     if(process.argv.includes('--profiles')){assert.deepEqual(errors,[]);return}
     if(!process.argv.includes('--nerves'))await require('./inspect.cjs')(page,snap);

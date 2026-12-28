@@ -6,11 +6,15 @@
 
 本分支提供 [iPhone、iPad 和 HarmonyOS NEXT 开发预览与构建说明](MOBILE.md)。
 
-## [下载 Android 0.5 预览版](https://github.com/leidiamren-create/human-atlas-zh/releases/download/v0.5-preview/HumanAtlas-ZH-0.5-preview.apk)
+## [下载 Android 0.9.0 离线安装包](https://github.com/leidiamren-create/human-atlas-zh/releases/download/v0.9.0-android/HumanAtlas-ZH-0.9.0.apk)
 
-选择 **HumanAtlas-ZH-0.5-preview.apk**。支持 Android 8.0 及以上，需支持 WebGL 2 的系统 WebView。图谱和动作离线可用，应用不申请网络权限。
+Android 8.0 及以上，需支持 WebGL 2 的系统 WebView。应用「人体图谱·研习」使用原包名和签名，可直接覆盖安装。0.8.1 起联网启动会检查更新，也可在「关于」中手动检查。模型、标注和动作均可离线使用。
 
-新版显示为「人体图谱·研习」，包名 `org.humanatlas.zh.study`，与 [0.4](https://github.com/leidiamren-create/human-atlas-zh/releases/tag/v0.4-preview) 共用签名，支持覆盖升级。仍可与 [0.3](https://github.com/leidiamren-create/human-atlas-zh/releases/tag/v0.3-preview) 并排安装。
+## 画点位和方向箭头
+
+主图点底部「标注」，神经和足底专题点顶部「标注」。轻点模型添加点位，拖动旋转，双指缩放。切到「箭头」后，从模型上拖出箭头，或依次点起点和终点。可以改名、换颜色、撤销和删除。
+
+例如，在「神经 → 躯背 → 正面」放大前胸，在肋间神经上落点，再切换背面继续标记。点「列表」中的名称可回到标注时的视角。标注保存在当前设备，男、女模型分开记录。详见[使用说明](PWA.md)。
 
 ## 全身运动
 
@@ -43,15 +47,15 @@
 ## 浏览方法
 
 - **足底**　移除了原场景里的地面、圆台和圆环，可直接把人体转到下方。一键切换左足、右足或双足，按四个肌层观察，点按读取名称，可叠加足底内外侧神经。
-- **男女切换**　网页版 0.8.0 新增女性教学模型，无女性体表。男性体表改为平滑白模。详见[结构来源和适用范围](PROFILES.md)。
+- **男女切换**　网页版和安卓均支持女性教学模型，无女性体表。男性体表改为平滑白模。详见[结构来源和适用范围](PROFILES.md)。
 - **网页点选**　0.7.0 可直接查看高亮部位与随动名称，支持多选对照、聚焦、透明穿透、连续隐藏和逐步撤销。[查看操作指南](PWA.md)。
-- **神经**　网页版采用 Z-Anatomy 和 BodyParts3D 的三维网格，提供背面全景、脊髓分区和中文标注。选择「细分支」中的面部、前臂、手指、小腿或足趾，可左右切换、点选和逐段聚焦。242 组周围神经含 807 个模型段。详见[数据来源与覆盖范围](NERVES.md)。安卓版 0.5 保留旧版示意。
+- **神经**　网页版和安卓均采用 Z-Anatomy 和 BodyParts3D 的三维网格，提供背面全景、脊髓分区和中文标注。选择「细分支」中的面部、前臂、手指、小腿或足趾，可左右切换、点选和逐段聚焦。242 组周围神经含 807 个模型段。详见[数据来源与覆盖范围](NERVES.md)。
 - **关节**　左侧肢体演示屈肘、伸肘、肩外展、屈髋、伸髋、屈膝、伸膝、踝背屈与跖屈。红色为主要发力肌，青色为协同肌。可单独查看发力肌、旋转视角、拖动进度、暂停及慢放。示例描述对应运动中的一个阶段，自动回位用于循环播放。
 - **图层**　修正胫骨前后肌、腓骨肌、肩胛下肌、肩胛提肌及髂胫束的系统分组。
 
 ## 适用范围
 
-本项目用于学习，未经医学专业审校。原始 BodyParts3D 模型为成年男性参考，网页版另加入 HuBMAP 女性骨盆与部分内部器官，中文翻译和解剖覆盖仍有限。安卓 0.5 名称标有「示意」的路径是根据解剖走行和模型坐标绘制的简化曲线，粗细经放大，左右镜像，不代表影像分割或精确支配范围。关节使用近似转轴和局部网格变形，未模拟负荷、肌力、真实肌腱滑移或肩胛节律，可能出现穿插。角度表示相对参考姿势的变化量。请勿据此诊断、治疗或制定康复训练计划。
+本项目用于学习，未经医学专业审校。原始 BodyParts3D 模型为成年男性参考，另加入 HuBMAP 女性骨盆与部分内部器官，中文翻译和解剖覆盖仍有限。细小神经显示时做了加粗。自定义标注仅供个人学习，不能用于临床定位。关节使用近似转轴和局部网格变形，未模拟负荷、肌力、真实肌腱滑移或肩胛节律，可能出现穿插。角度表示相对参考姿势的变化量。请勿据此诊断、治疗或制定康复训练计划。
 
 ## 开发与验证
 
@@ -60,16 +64,18 @@
 ```sh
 python build.py
 python verify.py
-python -m http.server 8080 --bind 127.0.0.1 --directory build/assets/web
+python -m pip install pillow==12.2.0
+python pwa/build.py
+python -m http.server 8080 --bind 127.0.0.1 --directory build/pwa
 ```
 
-使用 Python 3.10+。Android 构建需要 JDK 17、Android SDK Platform 35 和 Build Tools 35.0.1。将 Java 工具加入 PATH，设置 `ANDROID_HOME`、`ATLAS_KEY`（个人签名文件路径）与 `ATLAS_PASS`（口令），运行 `python build.py --apk`。不要提交密钥或口令。
+推荐 Python 3.14。Android 构建需要 JDK 17、Android SDK Platform 35 和 Build Tools 35.0.1。将 Java 工具加入 PATH，设置 `ANDROID_HOME`、`ATLAS_KEY`（个人签名文件路径）与 `ATLAS_PASS`（口令），运行 `python build.py --apk`。不要提交密钥或口令。
 
 `verify.py` 检查全部网格的有限坐标、边界、索引、图层与白盘移除情况。已在桌面 Chrome 的移动视口测试触摸选取、搜索及横竖屏，尚未在 Android 真机验收。
 
-若已安装 Chrome 和 playwright-core，运行 `node tests/run.cjs` 执行移动视口测试。
+若已安装 Chrome 和 playwright-core，运行 `node tests/pwa.cjs --marks` 验证离线重开、神经点、方向箭头和模型切换。
 
-0.5 的签名包可以在 Windows x64、CPython 3.14.8（zlib-ng）下运行 `python build.py` 和 `python release.py` 复原。发布清单保存 APK 的公开签名、已编译的 Android 外壳、ZIP 元数据与资源摘要。任何文件不匹配都会终止发布。校验值为 `b972b0ec87ef96a127a56b578dad362735526299ad1181c9c61292e1b7aa6603`。
+要还原本版签名 APK，在 Windows x64、CPython 3.14.8 上运行 `python build.py` 和 `python android/publish.py`。核对 SHA-256 后，文件位于 `build/android08/published`。详见[安卓发布流程](android/UPDATES.md)。
 
 ## 来源与许可
 

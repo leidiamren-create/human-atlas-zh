@@ -78,6 +78,7 @@ def main():
     assert code.count(marker) == 1
     code = code.replace(marker, marker + '(0,Y.jsx)(Lr,{id:"atlas-access",variant:"ghost",onClick:()=>window.openAtlasMenu(),"aria-label":"离线与桌面",children:"离线"}),')
     modules = {'atlas.js': upgrade(code), 'inspect.js': (HERE/'inspect.js').read_text('utf8')}
+    modules['marks.js']=(HERE/'marks.js').read_text('utf8')
     modules['profile.js']=(HERE/'profile.js').read_text('utf8')
     for name in ['notes.js', 'workout.js', 'study.js']:
         modules[name] = (assets / name).read_text('utf8')
@@ -85,7 +86,7 @@ def main():
     for name, source in modules.items():
         emit(folder + name, source)
     css = '\n'.join((assets / f).read_text('utf8') for f in ['index-De57iVFb.css', 'study.css'])
-    style = emit('atlas.css', css+'\n'+(HERE/'inspect.css').read_text('utf8'), True)
+    style = emit('atlas.css', css+'\n'+(HERE/'inspect.css').read_text('utf8')+'\n'+(HERE/'marks.css').read_text('utf8'), True)
     for name in ['LICENSE.txt', 'THIRD_PARTY_NOTICES.txt', 'ATTRIBUTION.md']:
         content=(SRC / name).read_bytes()
         if name=='ATTRIBUTION.md':

@@ -1,0 +1,54 @@
+const assert=require('node:assert/strict');
+module.exports=async(page,snap)=>{
+  const cmd=id=>page.locator('[data-mark="'+id+'"]').click({timeout:5500});
+  const topic=id=>page.locator('[data-do="'+id+'"]').click({timeout:5500});
+  const mark=()=>page.locator('[data-act=mark]').click({timeout:5500});
+  const pause=()=>page.waitForTimeout(310);
+  const tap=async(x,y)=>{await page.touchscreen.tap(x,y);await pause()};
+  const turn=async t=>{await page.locator('.view-controls button').filter({hasText:t}).first().click({timeout:5000});await pause()};
+  const rows=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('human-atlas:marks:v1:male')||'[]'));
+  const pins=page.locator('.mark-surface [data-number]');
+  const name=page.getByLabel('标注名称');
+  const ready=()=>page.locator('[data-do=mode3]').waitFor({timeout:35000});
+  page.setDefaultTimeout(6500);
+  try{
+    await mark();await pause();await tap(164,255);
+    assert.equal((await rows()).length,1);
+    await name.fill('前胸');await cmd('save');await cmd('arrow');
+    await page.mouse.move(215,239);await page.mouse.down();
+    await page.mouse.move(248,309,{steps:4});await page.mouse.up();await pause();
+    assert.equal((await rows()).length,2);
+    assert((await rows())[1].b);
+    await cmd('ink-2');await name.fill('方向');await cmd('save');await snap('marks-front');
+    await turn('后');assert.equal(await pins.count(),0);
+    await cmd('point');await tap(164,261);
+    await name.fill('背部');await cmd('save');await snap('marks-back');
+    assert.equal(await pins.count(),1);await cmd('done');
+    await topic('mode0');await topic('region4');await topic('orient0');await topic('marks');await pause();
+    await tap(243,372);
+    const nerve=(await rows()).at(-1);
+    assert.equal(nerve.view.mode,0);
+    console.log('Nerve ID',nerve.a.id);
+    assert.match(nerve.a.id,/intercostal|thoracic|pectoral/);
+    await name.fill('胸部神经');await cmd('save');await snap('marks-nerve');
+    await cmd('arrow');await tap(236,372);await tap(257,397);
+    assert.equal((await rows()).length,5);
+    await cmd('undo');await cmd('done');
+    await page.reload();await ready();await mark();await cmd('list');
+    await snap('marks-saved');await cmd('find-4');await pause();
+    assert.equal(await name.inputValue(),'胸部神经');
+    assert.equal(await page.locator('.mark-surface [data-number="4"]').count(),1);
+    await cmd('list');await cmd('find-1');await pause();
+    assert.equal(await name.inputValue(),'前胸');assert.equal(await pins.count(),2);
+    await cmd('list');await cmd('del-1');assert.equal((await rows()).length,3);
+    await cmd('close-list');await cmd('undo');assert.equal((await rows()).length,4);
+    await cmd('done');
+    await page.locator('[data-profile=female]').click();await ready();await mark();
+    assert.equal(await pins.count(),0);
+    await page.setViewportSize({width:320,height:568});await snap('marks-tiny');
+    await page.setViewportSize({width:844,height:390});await snap('marks-wide');
+    console.log('Points, arrows, opposite views, neural marks, persistence, undo and profile isolation OK');
+  }catch(e){
+    await snap('marks-error');console.error((await rows()).map(r=>[r.number,r.a.id,r.text]));throw e;
+  }
+};

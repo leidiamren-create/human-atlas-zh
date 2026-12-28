@@ -24,6 +24,7 @@ function undo(s){
 }
 const cn=(label,p)=>p.zh||label(p.name).split(' · ')[0].replace('（暂无中文名）','');
 const icons={
+  mark:'M4 20l4-1L20 7l-3-3L5 16z M14 7l3 3 M12 20h8',
   multi:'M4 4h11v11H4z M9 19v1h11V9h-1 M7 9l2 2 4-4',
   hide:'M3 3l18 18 M9 5a12 12 0 0 1 13 7l-3 4 M6 6l-4 6q6 10 14 6 M10 10a3 3 0 0 0 4 4',
   undo:'M9 5l-6 6 6 6 M3 11h11q7 0 7 8',
@@ -81,6 +82,7 @@ export function dock(Y,{r,i,y,te,I,b,f,u,K,info,label}){
       value:Math.round(r.explode*100),onChange:e=>{const v=+e.target.value/100;i(s=>({...s,explode:v,view:v>.8?'front':s.view,zoomed:false,rotate:false}))}}),
       Math.round(r.explode*100)+'%'),
     el('div',{className:'atlas-tools'},
+      btn('mark','标注',()=>{i(s=>({...s,rotate:false,peel:false}));document.dispatchEvent(new Event('atlas-mark'))},false,false,'mark'),
       btn('multi',r.multi?'退出多选':'多选',()=>{if(r.multi&&one)b({id:one.conceptId,name:one.name,elements:[one.id]});i(s=>({...s,selected:r.multi&&one?[one.id]:s.selected,multi:!s.multi,peel:false,isolate:false}))},r.multi,false,'multi'),
       btn('peel',r.peel?'退出隐藏':'连续隐藏',()=>{b(null);f(false);u(null);i(s=>({...clear(s),peel:!s.peel,multi:false,explode:0,spread:false}))},r.peel,false,'hide'),
       btn('undo','撤销',()=>i(undo),false,!showing,'undo'),

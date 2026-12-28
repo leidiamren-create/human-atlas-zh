@@ -48,7 +48,7 @@ def package(src):
     link='(0,Y.jsx)(`a`,{href:"/check-update",style:{display:"block",padding:"12px",borderRadius:"10px",background:"#006761",color:"white",textAlign:"center",textDecoration:"none"},children:"检查更新 · 当前版本 '+VERSION+'"}),'
     code=code.replace(marker,marker+link)
     (ASSETS/'assets/atlas.js').write_text(code,encoding='utf8',newline='\n')
-    for path in [assets/'notes.js',assets/'workout.js',assets/'study.js',ROOT/'pwa/inspect.js',ROOT/'pwa/profile.js']:
+    for path in [assets/'notes.js',assets/'workout.js',assets/'study.js',ROOT/'pwa/inspect.js',ROOT/'pwa/profile.js',ROOT/'pwa/marks.js']:
         script=path.read_text('utf8')
         if path.name=='study.js':
             marker="if(document.querySelector('[role=dialog],.detail-sheet,.search-panel'))"
@@ -59,7 +59,7 @@ def package(src):
     if(cancel&&!document.querySelector('[role=dialog]')){cancel.click();return true}
     """+marker)
         (ASSETS/'assets'/path.name).write_text(script,encoding='utf8',newline='\n')
-    style='\n'.join(path.read_text('utf8') for path in [assets/'index-De57iVFb.css',assets/'study.css',ROOT/'pwa/inspect.css'])
+    style='\n'.join(path.read_text('utf8') for path in [assets/'index-De57iVFb.css',assets/'study.css',ROOT/'pwa/inspect.css',ROOT/'pwa/marks.css'])
     (ASSETS/'assets/atlas.css').write_text(style,encoding='utf8',newline='\n')
     (ASSETS/'index.html').write_text("""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
