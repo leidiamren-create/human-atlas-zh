@@ -87,7 +87,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
   }
   let mode=-1,action=0,layer=0,side=0,region=0,all=false,context=true,nerve=false;
   let playing=false,phase=0,cycle=0,speed=1,last=0,dirty=true,saved,fit=true,shown=false;
-  let workout=null;const names=['神经','足底','关节','运动'];
+  let marks,workout=null;const names=['神经','足底','关节','运动'];
   const rig=atlas.sex==='female'?{...joints,
     '肩':{...joints['肩'],center:[147,1390,-23]},
     '髋':{...joints['髋'],center:[101,891,-10]}}:joints;
@@ -196,7 +196,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     const top='<div class="row">'+areas([0,5,4,6,1,2])+'</div>'+
       '<div class="row zooms"><b>细分支</b>'+areas([8,9,7,10,3])+'</div>'+
       '<div class="row">'+group(labels,'orient',view)+(detail()?button(leftSide?'左侧 ⇄':'右侧 ⇄','flip'):'')+
-      button('标注','annotate',annotations)+button('骨骼','context',context)+'</div>';
+      button('名称','annotate',annotations)+button('骨骼','context',context)+'</div>';
     const bottom='<div class="row"><select id="nerve-list" aria-label="查找当前区域神经"><option value="">查找神经 · '+list.length+' 项</option>'+
       list.map(m=>'<option value="'+m.part.id+'">'+nerveTitle(m.part)+(segmentCount(m.part)>1?' · '+segmentCount(m.part)+' 段':'')+'</option>').join('')+
       '</select>'+button('聚焦','focus')+button('清除','unpick')+'</div><div id="segments"></div>';
@@ -313,7 +313,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
       [top,bottom]=neuralPanel();
     }
     ui.classList.toggle('neural',mode===0);
-    ui.innerHTML=(mode===0?'<div id="atlas-labels"></div>':'')+'<section id="study-head"><header>'+button('‹ 返回','back')+'<strong>'+['神经走行','足底肌群','关节动作'][mode]+'</strong>'+button('回正','fit')+'</header>'+top+'</section>'+
+    ui.innerHTML=(mode===0?'<div id="atlas-labels"></div>':'')+'<section id="study-head"><header>'+button('‹ 返回','back')+'<strong>'+['神经走行','足底肌群','关节动作'][mode]+'</strong>'+(marks&&mode<2?button('标注','marks',marks.active):'')+button('回正','fit')+'</header>'+top+'</section>'+
       '<section id="study-card"><div id="study-tip" aria-live="polite">'+(mode===2?'左侧 · '+jointName+'关节'+move:mode===1?'从足底向上看':'金色 · 神经系统')+'　/　点按查看结构</div>'+bottom+
       '<small>'+(mode===2?'自动回位仅供重播 · 角度为相对参考姿势的变化量':mode===0?'按原模型分段，编号仅供浏览 · 粗细已增强':nerve?'神经叠加显示 · 粗细已增强':'拖动旋转 · 双指缩放 · 仅显示模型收录的足底肌')+'</small></section>';
     if(mode===0)selectNerve(null);
@@ -467,6 +467,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     controls.update();fit=false;dirty=true;
   }
   function close(){
+    marks?.leave();
     workout?.dispose();workout=null;
     if(mode===0)controls.minDistance=saved.min;
     clear();mode=-1;playing=false;
@@ -487,7 +488,10 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
     const cmd=choice?.do;if(!cmd)return;
     if(workout)return workout.click(cmd);
     const i=Number(cmd.slice(-1));
+    if(cmd==='marks'){marks?.toggle();return}
+    if(cmd!=='annotate')marks?.cancel();
     if(cmd.startsWith('mode')){
+      marks?.leave();
       saved={position:camera.position.clone(),target:controls.target.clone(),auto:controls.autoRotate,view:camera.view&&{...camera.view}};
       if(i===0){saved.min=controls.minDistance;controls.minDistance=.015}
       controls.autoRotate=false;document.body.classList.add('studying');mode=i;context=true;
@@ -538,15 +542,39 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
   const resize=()=>{fit=true};
   const observer=new ResizeObserver(resize);observer.observe(canvas);
   window.studyBack=()=>{
+    if(marks?.back())return true;
     if(mode>=0){close();return true}
     if(document.querySelector('[role=dialog],.detail-sheet,.search-panel')){
       document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return true;
     }
     return false;
   };
-  const keydown=e=>{if(e.key==='Escape'&&mode>=0)close()};
+  const keydown=e=>{if(e.key==='Escape'&&!marks?.back()&&mode>=0)close()};
   window.addEventListener('keydown',keydown);
   return {
+    bindMarks(tool){marks=tool},
+    get mode(){return mode},
+    markMeshes(){
+      const active=items.filter(m=>m.visible&&m.key!=='ghost');
+      if(piece){piece.part=selected.part;piece.key='nerve';active.unshift(piece)}
+      return active;
+    },
+    markView(){
+      return {mode,region,leftSide,view,context,layer,side,all,nerve,focus,id:selected?.part.id,partIndex};
+    },
+    // Rebuild the original region before the annotation camera is restored.
+    recall(v){
+      if(mode>=0)close();
+      if(v.mode<0)return;
+      ui.querySelector('[data-do=mode'+v.mode+']').click();
+      ({region,leftSide,view,context,layer,side,all,nerve}=v);
+      rebuild();
+      if(mode===0&&v.id){
+        const item=items.find(m=>m.part.id===v.id);
+        if(item){focus=!!v.focus;selectNerve(item,v.partIndex,true)}
+      }
+      frameView();
+    },
     frame(){
       if(!shown&&ready())home();
       if(mode<0)return false;
@@ -572,7 +600,7 @@ export function mountStudy({atlas,renderer,scene,camera,controls,meshes,Mesh,Mat
           if(mode===0)makeLabels();
         },80);
       }
-      renderer.render(stage,camera);projectMark();dirty=false;return true;
+      renderer.render(stage,camera);projectMark();if(mode<2)marks?.project();dirty=false;return true;
     },
     pick(e){
       if(workout)return workout.pick(e);

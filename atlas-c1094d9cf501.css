@@ -269,3 +269,66 @@ body:has(:is(.atlas-ui .mobile-open,.search-panel,[role=dialog])) #study #study-
  .atlas-ui .top-actions #atlas-access:before{display:none}
  html[data-update] .atlas-ui .top-actions #atlas-access:before{display:inline}
 }
+
+/* Keep the toolbar over the old dock while preserving its camera offsets. */
+.atlas-ui .atlas-tools [data-act=mark]{color:var(--sea);background:#203e51}
+.mark-surface{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:hidden}
+.studying .mark-surface{z-index:8}
+.mark-surface path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mark-surface text{font:650 12px system-ui,sans-serif}
+body.marking :is(.atlas-dock,.atlas-pins,#study-card,#atlas-labels,.study-pin){visibility:hidden;pointer-events:none}
+body.marking canvas{cursor:crosshair!important}
+.mark-panel{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:max(9px,env(safe-area-inset-bottom));width:min(490px,calc(100% - 18px));padding:9px 10px 5px;border-radius:19px;background:#12273af7;color:#effbff;font:14px/1.35 system-ui,sans-serif;box-sizing:border-box;box-shadow:0 6px 28px #03152640;border:1px solid #a9d3ff40}
+.mark-panel[hidden]{display:none}
+.mark-panel *{box-sizing:border-box}
+.mark-row,.mark-colors,.mark-status,.mark-status label,.mark-list header,.mark-list>div,.mark-panel button{display:flex;align-items:center;gap:5px;min-width:0}
+.mark-panel button{appearance:none;cursor:pointer;font:600 14px/1.25 system-ui,sans-serif;color:#edfaff;justify-content:center;background:#243f56;white-space:nowrap;padding:6px 8px;min-height:37px;border:0;border-radius:10px;touch-action:manipulation}
+.mark-panel button:disabled{opacity:.44;cursor:default}
+.mark-panel button[aria-pressed=true],.mark-panel [data-mark=save]{color:#0d3144;background:#68e6da}
+.mark-panel [data-mark=done]{background:#eef9ff;color:#112f44}
+.mark-panel button:active{transform:scale(.97)}
+.mark-panel svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;width:17px;height:17px}
+.mark-row button{flex:1}
+.mark-row [data-mark=list],.mark-row [data-mark=arrow],.mark-row [data-mark=point]{flex:1.18}
+.mark-status{margin-bottom:7px;min-height:35px;justify-content:center}
+.mark-status label{flex:1;background:#091f31;border-radius:10px;padding:0 9px}
+.mark-status b{color:#79f3dd}
+.mark-status input{background:transparent;outline:none;min-width:0;flex:1;color:#fff;font:16px/35px system-ui,sans-serif;border:0;padding:0 5px}
+.mark-status input::placeholder{font-size:13px;color:#a5bece}
+.mark-hint{font-size:13px;color:#d4e9f7}
+.mark-colors{padding-top:3px}
+.mark-panel i{display:block;flex:none;width:17px;height:17px;border-radius:50%}
+.mark-colors button,.mark-colors button[aria-pressed=true]{width:34px;min-height:33px;padding:0;background:transparent}
+.mark-colors button[aria-pressed=true] i{outline:2px solid #fff;outline-offset:3px}
+.mark-colors small{margin-left:auto;font-size:11px;color:#b6d0db}
+.mark-list{max-height:36vh;overflow:auto;overscroll-behavior:contain;border-bottom:1px solid #6687a1;margin-bottom:6px}
+.mark-list header{position:sticky;top:0;background:#12273a;padding:2px 0 6px;justify-content:space-between}
+.mark-list header strong{margin-right:auto}
+.mark-list>div{padding-bottom:5px}
+.mark-list button{font-size:13px}
+.mark-list [data-mark^=del]{background:transparent;color:#ffb6b6}
+.mark-list [data-mark^=find]{flex:1;min-height:46px;justify-content:flex-start;gap:10px;text-align:left}
+.mark-list span,.mark-list small{display:block;overflow:hidden;text-overflow:ellipsis}
+.mark-list small{font-weight:400;color:#b5cedb;margin-top:2px}
+@media(max-width:375px),(orientation:landscape) and (max-height:620px){
+ .mark-panel{padding:6px 7px 3px}
+ .mark-panel button{font-size:12px;padding:5px 3px}
+ .mark-row,.mark-colors{gap:3px}
+ .mark-panel svg{display:none}
+ .mark-hint{font-size:12px}
+ .atlas-ui .atlas-tools button{font-size:11px;padding:1px}
+ .atlas-ui .atlas-tools [data-act=peel]{flex:1.25}
+ .mark-colors button{width:29px}
+}
+@media(orientation:landscape) and (max-height:620px){
+ .mark-panel{left:auto;right:6px;bottom:6px;transform:none;width:min(340px,43vw);max-height:calc(100% - 15px);overflow:auto}
+ .mark-list{max-height:40vh}
+ .mark-colors small{font-size:10px}
+}
+@media(max-height:450px) and (orientation:portrait){.mark-panel{max-height:55vh;overflow:auto}}
+/* Match the framing rectangle to the annotation tray on tall and compact phones. */
+body.marking:not(.studying) .atlas-ui .atlas-dock{min-height:132px}
+@media(max-width:375px){body.marking:not(.studying) .atlas-ui .atlas-dock{min-height:127px}}
+@media(orientation:landscape) and (max-height:620px){
+  body.marking:not(.studying) .atlas-ui .atlas-dock{min-height:0}
+}
